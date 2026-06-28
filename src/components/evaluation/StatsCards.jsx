@@ -14,11 +14,11 @@ function StatCard({ label, value, icon, color = "blue" }) {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-sm transition-shadow">
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-sm transition-shadow">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs text-gray-400 mb-1 font-medium">{label}</p>
-          <p className="text-2xl font-semibold text-gray-800 tabular-nums">
+          <p className="text-xs text-gray-400 dark:text-gray-500 mb-1 font-medium">{label}</p>
+          <p className="text-2xl font-semibold text-gray-800 dark:text-gray-200 tabular-nums">
             {value}
           </p>
         </div>

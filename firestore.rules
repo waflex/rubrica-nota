@@ -1,0 +1,110 @@
+// firestore.rules
+// Reglas de seguridad para Firestore — Rúbrica de Notas
+// Cumplimiento Ley 21.719 (Protección de Datos Personales - Chile)
+// Aplicar desde Firebase Console: Firestore → Reglas
+
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════
+// FUNCIONES AUXILIARES
+// ═══════════════════════════════════════════════════════════════════
+
+// Verifica que el usuario autenticado sea el propietario del documento
+function isOwner(userId) {
+  return request.auth != null && request.auth.uid == userId;
+}
+
+// Verifica que el usuario esté autenticado
+function isAuth() {
+  return request.auth != null;
+}
+
+// Verifica que los campos requeridos estén presentes en una evaluación
+function hasRequiredEvalFields(data) {
+  return data.keys().hasAll(['nombre', 'escala', 'criterios'])
+    && data.nombre is string
+    && data.escala is map
+    && data.criterios is list;
+}
+
+// Verifica que la escala tenga los campos correctos
+function validScale(scale) {
+  return scale.keys().hasAll(['nMin', 'nMax', 'nApr', 'exigencia'])
+    && scale.nMin is number
+    && scale.nMax is number
+    && scale.nApr is number
+    && scale.exigencia is number;
+}
+
+// Verifica que los criterios tengan estructura válida
+function validCriterios(criterios) {
+  return criterios.size() <= 50  // límite razonable de criterios
+    && criterios.all(c =>
+      c.keys().hasAll(['id', 'nombre', 'puntajeMax'])
+      && c.id is string
+      && c.nombre is string
+      && c.puntajeMax is number
+      && c.puntajeMax > 0
+      && c.puntajeMax <= 1000
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BASE DE DATOS
+// ═══════════════════════════════════════════════════════════════════
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────────────────────────
+    // DATOS DE USUARIO: cada usuario solo puede ver sus propios datos
+    // Ruta: /users/{userId}/evaluaciones/{evalId}
+    // ─────────────────────────────────────────────────────────────
+    match /users/{userId}/evaluaciones/{evalId} {
+
+      // LEER: solo el propietario puede leer sus evaluaciones
+      allow read: if isOwner(userId);
+
+      // CREAR: solo autenticado, dueño, con campos requeridos válidos
+      allow create: if isOwner(userId)
+        && hasRequiredEvalFields(request.resource.data)
+        && validScale(request.resource.data.escala)
+        && validCriterios(request.resource.data.criterios)
+        // Validar que alumnos sea un arreglo (puede estar vacío)
+        && request.resource.data.alumnos is list;
+
+      // ACTUALIZAR: solo el dueño, con validación de datos
+      allow update: if isOwner(userId)
+        && hasRequiredEvalFields(request.resource.data)
+        && validScale(request.resource.data.escala)
+        && validCriterios(request.resource.data.criterios)
+        && request.resource.data.alumnos is list;
+
+      // ELIMINAR: solo el dueño puede eliminar
+      allow delete: if isOwner(userId);
+
+      // ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
+      // Validación adicional: límite de tamaño del documento
+      // ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
+      allow create, update: if request.resource.data.size() < 102400; // ~100KB por evaluación
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DATOS DE PERFIL DE USUARIO (opcional, para futura expansión)
+    // ─────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DENEGAR TODO LO DEMÁS (seguridad por defecto)
+    // ─────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

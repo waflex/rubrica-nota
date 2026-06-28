@@ -4,6 +4,10 @@ import toast from "react-hot-toast";
 import { useAuth } from "./hooks/useAuth";
 import { useEvaluations } from "./hooks/useEvaluations";
 import { useLocalStorage } from "./hooks/useLocalStorage";
+import { useConsent } from "./hooks/useConsent";
+import { useTheme } from "./hooks/useTheme";
+import ConsentBanner from "./components/privacy/ConsentBanner";
+import DataManagement from "./components/privacy/DataManagement";
 import Header from "./components/layout/Header";
 import Sidebar from "./components/layout/Sidebar";
 import EvaluationForm from "./components/evaluation/EvaluationForm";
@@ -28,6 +32,8 @@ import "./App.css";
 
 export default function App() {
   const { user, loginLoading, handleLogin, handleLogout } = useAuth();
+  const { consent, hasConsent, acceptAll, acceptNecessary } = useConsent();
+  const { theme, toggleTheme, isDark } = useTheme();
 
   const {
     evaluaciones,
@@ -36,6 +42,10 @@ export default function App() {
     saving,
     seleccionarEval,
     updateEvalData,
+    undoEvalData,
+    redoEvalData,
+    canUndo,
+    canRedo,
     crearEvaluacion,
     eliminarEvaluacion,
     clonarEvaluacion,
@@ -47,6 +57,7 @@ export default function App() {
   );
   const [modalImportAlumnos, setModalImportAlumnos] = useState(false);
   const [modalImportRubrica, setModalImportRubrica] = useState(false);
+  const [showDataManagement, setShowDataManagement] = useState(false);
 
   const { escala, criterios, alumnos } = evalData;
   const stats = calcularEstadisticas(alumnos, criterios, escala);
@@ -140,6 +151,7 @@ export default function App() {
         ...prev,
         criterios: prev.criterios.filter((c) => c.id !== criterioId),
         alumnos: prev.alumnos.map((a) => {
+          // eslint-disable-next-line no-unused-vars
           const { [criterioId]: _, ...rest } = a.puntajes ?? {};
           return { ...a, puntajes: rest };
         }),
@@ -176,6 +188,12 @@ export default function App() {
     [updateEvalData],
   );
 
+  const handleDataDeleted = useCallback(() => {
+    // Resetear estado y cerrar sesión para limpiar todo
+    handleLogout();
+    toast.success("Todos tus datos han sido eliminados");
+  }, [handleLogout]);
+
   const handleEvalNombreChange = useCallback(
     (nombre) => {
       updateEvalData((prev) => ({ ...prev, nombre }));
@@ -184,7 +202,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       {/* Fila principal: sidebar + contenido */}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
@@ -195,9 +213,9 @@ export default function App() {
           onSelect={seleccionarEval}
           onDelete={handleDeleteEval}
           onCreate={handleCreateEval}
-          onClone={async (id) => {
+          onClone={async (id, nombre) => {
             try {
-              const newId = await clonarEvaluacion(id);
+              const newId = await clonarEvaluacion(id, nombre);
               if (newId) {
                 seleccionarEval(newId);
                 toast.success("Evaluación duplicada");
@@ -220,7 +238,13 @@ export default function App() {
           <Header
             user={user}
             saving={saving}
+            theme={theme}
+            onToggleTheme={toggleTheme}
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            onUndo={undoEvalData}
+            onRedo={redoEvalData}
             onImportAlumnos={() => setModalImportAlumnos(true)}
             onImportRubrica={() => setModalImportRubrica(true)}
             onExportExcel={() =>
@@ -237,6 +261,7 @@ export default function App() {
             onLogin={handleLogin}
             onLogout={handleLogout}
             loginLoading={loginLoading}
+            onOpenDataManagement={() => setShowDataManagement(true)}
             evalNombre={evalData.nombre}
             onEvalNombreChange={handleEvalNombreChange}
             hasActiveEval={!!evalActivaId}
@@ -257,14 +282,14 @@ export default function App() {
             {!evalActivaId ? (
               <div className="flex flex-col items-center justify-center h-full text-center space-y-4 min-h-[60vh]">
                 <div className="flex flex-col items-center text-center space-y-4">
-                  <div className="p-4 rounded-2xl bg-blue-50 text-blue-600">
+                  <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
                     <ClipboardDocumentListIcon className="size-10" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-gray-800 font-semibold text-lg">
+                    <p className="text-gray-800 dark:text-gray-200 font-semibold text-lg">
                       Selecciona o crea una evaluación
                     </p>
-                    <p className="text-sm text-gray-500 max-w-md">
+                    <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md">
                       Cada evaluación tiene su propia rúbrica, lista de alumnos
                       y configuración de escala personalizada.
                     </p>
@@ -301,10 +326,10 @@ export default function App() {
                   ].map((tip, i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-2"
+                      className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 flex items-center gap-2"
                     >
                       <span className="text-lg">{tip.icon}</span>
-                      <p className="text-xs text-gray-600 text-left">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 text-left">
                         {tip.text}
                       </p>
                     </div>
@@ -336,7 +361,7 @@ export default function App() {
             )}
           </main>
           {/* Footer */}
-          <footer className="w-full text-center text-xs text-gray-400 py-2 bg-gray-50 shrink-0">
+          <footer className="w-full text-center text-xs text-gray-400 dark:text-gray-500 py-2 bg-gray-50 dark:bg-gray-950 shrink-0">
             {"hecho con ♥ por "}
             <a
               href="https://jrtdev.cl"
@@ -352,6 +377,13 @@ export default function App() {
       </div>
       {/* fin fila principal */}
 
+      {/* Banner de consentimiento (Ley 21.719) */}
+      <ConsentBanner
+        hasConsent={hasConsent}
+        onAcceptAll={acceptAll}
+        onAcceptNecessary={acceptNecessary}
+      />
+
       {/* Modales */}
       {modalImportAlumnos && (
         <ImportAlumnosModal
@@ -363,6 +395,15 @@ export default function App() {
         <ImportRubricaModal
           onClose={() => setModalImportRubrica(false)}
           onImport={handleImportRubrica}
+        />
+      )}
+
+      {/* Gestión de datos personales (ARCOP) */}
+      {showDataManagement && (
+        <DataManagement
+          user={user}
+          onClose={() => setShowDataManagement(false)}
+          onDataDeleted={handleDataDeleted}
         />
       )}
     </div>

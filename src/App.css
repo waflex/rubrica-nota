@@ -34,6 +34,17 @@
   }
 }
 
+@keyframes slideInFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-in {
   animation: fadeIn 0.3s ease-out;
 }
@@ -44,6 +55,10 @@
 
 .animate-in.slide-in-from-left {
   animation: slideInFromLeft 0.3s ease-out;
+}
+
+.animate-in.slide-in-from-bottom {
+  animation: slideInFromBottom 0.3s ease-out;
 }
 
 /* Estilos para inputs numéricos */
@@ -100,11 +115,19 @@ input[type="number"] {
   outline-offset: 2px;
 }
 
-/* Smooth transitions */
+/* Smooth transitions — excluir opacidad/transform para no interferir con animaciones */
 * {
   transition-property: background-color, border-color, color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+
+/* Scrollbar en modo oscuro */
+.dark ::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
 }
 
 /* Prevenir selección de texto en elementos interactivos */

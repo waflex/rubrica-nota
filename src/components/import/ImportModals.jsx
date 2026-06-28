@@ -69,19 +69,19 @@ export function ImportAlumnosModal({ onClose, onImport }) {
       />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {preview && (
         <div className="space-y-3">
-          <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-            <p className="text-sm font-medium text-green-700 mb-2">
+          <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg px-4 py-3">
+            <p className="text-sm font-medium text-green-700 dark:text-green-400 mb-2">
               ✅ {preview.total} alumno(s) encontrado(s)
             </p>
             <div className="max-h-40 overflow-y-auto">
-              <ul className="text-xs text-green-600 space-y-1">
+              <ul className="text-xs text-green-600 dark:text-green-400 space-y-1">
                 {preview.items.slice(0, 10).map((nombre, i) => (
                   <li key={i} className="flex items-center gap-1.5">
                     <span className="text-green-400">•</span>
@@ -106,7 +106,7 @@ export function ImportAlumnosModal({ onClose, onImport }) {
             </button>
             <button
               onClick={() => confirmImport("replace")}
-              className="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2.5 rounded-lg border border-gray-200 transition-colors cursor-pointer"
+              className="flex-1 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors cursor-pointer"
             >
               Reemplazar lista
             </button>
@@ -180,40 +180,40 @@ export function ImportRubricaModal({ onClose, onImport }) {
       />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {preview && (
         <div className="space-y-3">
-          <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-            <p className="text-sm font-medium text-green-700 mb-2">
+          <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg px-4 py-3">
+            <p className="text-sm font-medium text-green-700 dark:text-green-400 mb-2">
               ✅ {preview.total} criterio(s) encontrado(s)
             </p>
             <div className="max-h-40 overflow-y-auto">
-              <ul className="text-xs text-green-600 space-y-1">
+              <ul className="text-xs text-green-600 dark:text-green-400 space-y-1">
                 {preview.items.map((r, i) => (
                   <li key={i} className="flex items-center justify-between py-1">
                     <span className="flex items-center gap-1.5">
                       <span className="text-green-400">•</span>
                       {r.nombre}
                     </span>
-                    <span className="font-medium tabular-nums bg-green-100 px-2 py-0.5 rounded">
+                    <span className="font-medium tabular-nums bg-green-100 dark:bg-green-900/50 px-2 py-0.5 rounded">
                       {r.puntajeMax} pts
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="mt-3 pt-2 border-t border-green-200">
-              <p className="text-xs text-green-600 font-medium">
+            <div className="mt-3 pt-2 border-t border-green-200 dark:border-green-800">
+              <p className="text-xs text-green-600 dark:text-green-400 font-medium">
                 Puntaje total: {preview.totalPuntos} pts
               </p>
             </div>
           </div>
 
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             ⚠️ Reemplazar la rúbrica limpiará los puntajes ingresados de los alumnos.
           </p>
 
@@ -226,7 +226,7 @@ export function ImportRubricaModal({ onClose, onImport }) {
             </button>
             <button
               onClick={() => confirmImport("replace")}
-              className="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2.5 rounded-lg border border-gray-200 transition-colors cursor-pointer"
+              className="flex-1 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors cursor-pointer"
             >
               Reemplazar rúbrica
             </button>
