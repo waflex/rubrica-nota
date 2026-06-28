@@ -3,8 +3,11 @@ import {
   collection,
   doc,
   addDoc,
+  getDoc,
+  getDocs,
   updateDoc,
   deleteDoc,
+  writeBatch,
   onSnapshot,
   serverTimestamp,
 } from "firebase/firestore";
@@ -35,6 +38,18 @@ class LocalStorage {
     } catch (error) {
       console.error("Error al leer localStorage:", error);
       return [];
+    }
+  }
+
+  async get(id) {
+    try {
+      const key = this.prefix + id;
+      const item = localStorage.getItem(key);
+      if (!item) return null;
+      return { id, ...JSON.parse(item) };
+    } catch (error) {
+      console.error("Error al leer evaluación de localStorage:", error);
+      return null;
     }
   }
 
@@ -106,6 +121,54 @@ class LocalStorage {
     };
   }
 
+  /**
+   * Exporta TODOS los datos del usuario (Portabilidad ARCOP)
+   * @returns {Object} { perfil, evaluaciones, metadata }
+   */
+  async exportAll(userInfo = {}) {
+    const evaluaciones = this.getAll();
+    return {
+      perfil: {
+        nombre: userInfo.displayName || "",
+        email: userInfo.email || "",
+        uid: userInfo.uid || "local",
+        tipo: "anónimo",
+      },
+      evaluaciones: evaluaciones.map((e) => ({
+        id: e.id,
+        nombre: e.nombre,
+        escala: e.escala,
+        criterios: e.criterios,
+        alumnos: e.alumnos,
+        createdAt: e.createdAt,
+        updatedAt: e.updatedAt,
+      })),
+      metadata: {
+        exportadoEn: new Date().toISOString(),
+        versionApp: "1.0",
+        formato: "json-arcop-v1",
+        totalEvaluaciones: evaluaciones.length,
+      },
+    };
+  }
+
+  /**
+   * Elimina TODOS los datos del usuario (Derecho de Cancelación ARCOP)
+   */
+  async deleteAll() {
+    try {
+      const keys = Object.keys(localStorage).filter((key) =>
+        key.startsWith(this.prefix)
+      );
+      keys.forEach((key) => localStorage.removeItem(key));
+      this.notifyListeners();
+      return true;
+    } catch (error) {
+      console.error("Error al eliminar todos los datos:", error);
+      throw error;
+    }
+  }
+
   // ✅ Notificar a todos los suscriptores
   notifyListeners() {
     const data = this.getAll();
@@ -128,6 +191,18 @@ class FirebaseStorage {
     this.colRef = collection(db, "users", uid, COLLECTION_NAME);
   }
 
+  async get(id) {
+    try {
+      const docRef = doc(db, "users", this.uid, COLLECTION_NAME, id);
+      const snap = await getDoc(docRef);
+      if (!snap.exists()) return null;
+      return { id: snap.id, ...snap.data() };
+    } catch (error) {
+      console.error("Error al leer evaluación de Firebase:", error);
+      return null;
+    }
+  }
+
   async create(data) {
     const docRef = await addDoc(this.colRef, {
       ...data,
@@ -148,6 +223,70 @@ class FirebaseStorage {
   async delete(id) {
     const docRef = doc(db, "users", this.uid, COLLECTION_NAME, id);
     await deleteDoc(docRef);
+  }
+
+  /**
+   * Exporta TODOS los datos del usuario desde Firestore
+   */
+  async exportAll(userInfo = {}) {
+    try {
+      const q = collection(db, "users", this.uid, COLLECTION_NAME);
+      const snapshot = await getDocs(q);
+      const evaluaciones = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      return {
+        perfil: {
+          nombre: userInfo.displayName || "",
+          email: userInfo.email || "",
+          uid: this.uid,
+          tipo: "google",
+        },
+        evaluaciones: evaluaciones.map((e) => ({
+          id: e.id,
+          nombre: e.nombre,
+          escala: e.escala,
+          criterios: e.criterios,
+          alumnos: e.alumnos,
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt,
+        })),
+        metadata: {
+          exportadoEn: new Date().toISOString(),
+          versionApp: "1.0",
+          formato: "json-arcop-v1",
+          totalEvaluaciones: evaluaciones.length,
+        },
+      };
+    } catch (error) {
+      console.error("Error al exportar datos desde Firebase:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Elimina TODAS las evaluaciones del usuario en Firestore
+   */
+  async deleteAll() {
+    try {
+      const q = collection(db, "users", this.uid, COLLECTION_NAME);
+      const snapshot = await getDocs(q);
+
+      if (snapshot.empty) return true;
+
+      // Usar batch para eliminar en una sola operación
+      const batch = writeBatch(db);
+      snapshot.docs.forEach((docSnap) => {
+        batch.delete(docSnap.ref);
+      });
+      await batch.commit();
+      return true;
+    } catch (error) {
+      console.error("Error al eliminar datos de Firebase:", error);
+      throw error;
+    }
   }
 
   subscribe(callback) {

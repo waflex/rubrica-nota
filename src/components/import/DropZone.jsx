@@ -81,11 +81,11 @@ export default function DropZone({
       className={`
         border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all select-none
         ${loading ? "opacity-50 cursor-wait" : ""}
-        ${disabled ? "opacity-50 cursor-not-allowed bg-gray-50" : ""}
+        ${disabled ? "opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800" : ""}
         ${
           dragging
-            ? "border-blue-400 bg-blue-50 scale-[1.02]"
-            : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
+            ? "border-blue-400 bg-blue-50 dark:bg-blue-900/30 scale-[1.02]"
+            : "border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-gray-50 dark:hover:bg-gray-800"
         }
       `}
       aria-label="Zona para subir archivos"
@@ -108,17 +108,17 @@ export default function DropZone({
         ) : dragging ? (
           <ArrowDownTrayIcon className="size-8 text-blue-600 scale-110" />
         ) : (
-          <FolderIcon className="size-8 text-gray-400" />
+          <FolderIcon className="size-8 text-gray-400 dark:text-gray-500" />
         )}
       </div>
       {/* Texto principal */}
-      <p className="text-sm font-medium text-gray-700">
+      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
         {loading ? "Procesando archivo..." : label}
       </p>
 
       {/* Subtexto */}
       {!loading && sublabel && (
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
           {sublabel} · {accept.split(",").join(", ")}
         </p>
       )}

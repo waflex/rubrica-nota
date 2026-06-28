@@ -26,3 +26,4 @@ memory.json
 *.njsproj
 *.sln
 *.sw?
+.opencode

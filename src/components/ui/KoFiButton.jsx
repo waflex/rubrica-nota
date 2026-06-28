@@ -8,7 +8,7 @@ export default function KoFiButton() {
       href="https://ko-fi.com/M4M41YC712"
       target="_blank"
       rel="noopener noreferrer"
-      className="ml-2 inline-flex items-center gap-2 text-xs text-white bg-[#72a4f2] hover:bg-[#5f8fe0] px-2 py-1 rounded-lg mt-3"
+      className="ml-2 inline-flex items-center gap-2 text-xs text-white bg-[#72a4f2] hover:bg-[#5f8fe0] px-2 py-1 rounded-lg mt-3 dark:bg-[#5a82c0]"
       aria-label="Apóyame en Ko-fi"
       title="Apóyame en Ko-fi"
     >

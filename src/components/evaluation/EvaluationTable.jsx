@@ -71,10 +71,10 @@ export default function EvaluationTable({
   // Si no hay criterios, mostrar mensaje
   if (!criterios || criterios.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
         <div className="text-4xl mb-3">📊</div>
-        <p className="text-gray-600 font-medium mb-1">No hay criterios definidos</p>
-        <p className="text-sm text-gray-400">
+        <p className="text-gray-600 dark:text-gray-400 font-medium mb-1">No hay criterios definidos</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500">
           Agrega criterios de evaluación para ver la tabla de puntajes
         </p>
       </div>
@@ -82,14 +82,14 @@ export default function EvaluationTable({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
+            <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/50">
               {/* Columna Alumno - Sticky */}
-              <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider 
-                min-w-[200px] sticky left-0 bg-gray-50/50 backdrop-blur-sm z-10">
+              <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider 
+                min-w-[200px] sticky left-0 bg-gray-50/50 dark:bg-gray-900/50 backdrop-blur-sm z-10">
                 Alumno
               </th>
 
@@ -97,14 +97,14 @@ export default function EvaluationTable({
               {criterios.map((criterio) => (
                 <th
                   key={criterio.id}
-                  className="px-3 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[120px]"
+                  className="px-3 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[120px]"
                 >
                   {editandoCriterio === criterio.id ? (
                     <div className="flex flex-col gap-1.5">
                       <input
                         value={criterio.nombre || ""}
                         onChange={(e) => onEditCriterio?.(criterio.id, "nombre", e.target.value)}
-                        className="border border-gray-200 rounded-md px-2 py-1 text-xs text-center text-gray-700 
+                        className="border border-gray-200 dark:border-gray-600 rounded-md px-2 py-1 text-xs text-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
                           focus:outline-none focus:ring-1 focus:ring-blue-400"
                         placeholder="Nombre"
                       />
@@ -114,14 +114,14 @@ export default function EvaluationTable({
                           value={criterio.puntajeMax || 0}
                           min={1}
                           onChange={(e) => onEditCriterio?.(criterio.id, "puntajeMax", e.target.value)}
-                          className="w-16 border border-gray-200 rounded-md px-1 py-1 text-xs text-center text-gray-700 
+                          className="w-16 border border-gray-200 dark:border-gray-600 rounded-md px-1 py-1 text-xs text-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
                             focus:outline-none focus:ring-1 focus:ring-blue-400"
                         />
-                        <span className="text-xs text-gray-400">pts</span>
+                        <span className="text-xs text-gray-400 dark:text-gray-500">pts</span>
                         <button
                           onClick={() => setEditandoCriterio(null)}
-                          className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-md 
-                            hover:bg-green-200 transition-colors cursor-pointer"
+                          className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 text-xs px-2 py-1 rounded-md 
+                            hover:bg-green-200 dark:hover:bg-green-800 transition-colors cursor-pointer"
                           type="button"
                         >
                           ✓
@@ -132,7 +132,7 @@ export default function EvaluationTable({
                     <div>
                       <div className="flex items-center justify-center gap-1.5">
                         <span
-                          className="cursor-pointer hover:text-blue-500 transition-colors normal-case font-medium text-gray-600"
+                          className="cursor-pointer hover:text-blue-500 dark:hover:text-blue-400 transition-colors normal-case font-medium text-gray-600 dark:text-gray-400"
                           onClick={() => setEditandoCriterio(criterio.id)}
                           title="Clic para editar"
                         >
@@ -140,14 +140,14 @@ export default function EvaluationTable({
                         </span>
                         <button
                           onClick={() => onDeleteCriterio?.(criterio.id)}
-                          className="text-gray-300 hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
+                          className="text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
                           title="Eliminar criterio"
                           type="button"
                         >
                           ✕
                         </button>
                       </div>
-                      <div className="text-[11px] text-gray-300 font-normal normal-case mt-0.5">
+                      <div className="text-[11px] text-gray-300 dark:text-gray-600 font-normal normal-case mt-0.5">
                         máx {criterio.puntajeMax || 0}
                       </div>
                     </div>
@@ -156,18 +156,18 @@ export default function EvaluationTable({
               ))}
 
               {/* Columna Total */}
-              <th className="px-3 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[80px]">
+              <th className="px-3 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[80px]">
                 Total
               </th>
 
               {/* Columna Nota */}
-               <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[100px]">
-                 <div className="flex items-center justify-center gap-2">
-                   <span>Nota</span>
-                   <div className="flex items-center gap-1">
-                     <button
-                       onClick={() => setSortOrder((s) => (s === 'none' ? 'desc' : s === 'desc' ? 'asc' : 'none'))}
-                       className="text-xs text-gray-400 hover:text-gray-600 px-2 py-0.5 rounded cursor-pointer"
+               <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[100px]">
+                  <div className="flex items-center justify-center gap-2">
+                    <span>Nota</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setSortOrder((s) => (s === 'none' ? 'desc' : s === 'desc' ? 'asc' : 'none'))}
+                        className="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 px-2 py-0.5 rounded cursor-pointer"
                        title="Ordenar por nota"
                      >
                        {sortOrder === 'none' ? '⇅' : sortOrder === 'desc' ? '↓' : '↑'}
@@ -186,15 +186,15 @@ export default function EvaluationTable({
                displayedAlumnos.map((alumno, idx) => (
                 <tr
                   key={alumno.id}
-                  className={`border-b border-gray-50 transition-colors
-                    ${idx % 2 === 1 ? "bg-gray-50/50" : ""} 
-                    hover:bg-blue-50/30`}
+                   className={`border-b border-gray-50 dark:border-gray-700/50 transition-colors
+                    ${idx % 2 === 1 ? "bg-gray-50/50 dark:bg-gray-900/30" : ""} 
+                    hover:bg-blue-50/30 dark:hover:bg-blue-900/10`}
                 >
                   {/* Nombre alumno - Sticky */}
-                   <td className={`px-5 py-2.5 font-medium text-gray-700 sticky left-0 z-[5]
-                     ${idx % 2 === 1 ? "bg-gray-50/50" : "bg-white"}`}>
+                    <td className={`px-5 py-2.5 font-medium text-gray-700 dark:text-gray-300 sticky left-0 z-[5]
+                      ${idx % 2 === 1 ? "bg-gray-50/50 dark:bg-gray-900/30" : "bg-white dark:bg-gray-800"}`}>
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs 
+                      <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-xs 
                         flex items-center justify-center font-medium shrink-0">
                         {idx + 1}
                       </span>
@@ -213,7 +213,7 @@ export default function EvaluationTable({
                             }
                           }}
                           onBlur={() => setEditAlumnoId(null)}
-                          className="w-full border border-gray-200 rounded px-2 py-1 text-sm"
+                          className="w-full border border-gray-200 dark:border-gray-600 rounded px-2 py-1 text-sm bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
                         />
                       ) : (
                         <span
@@ -241,16 +241,16 @@ export default function EvaluationTable({
                         value={alumno.puntajes?.[criterio.id] ?? ""}
                         placeholder="—"
                         onChange={(e) => onUpdatePuntaje?.(alumno.id, criterio.id, e.target.value)}
-                        className="w-20 border border-gray-200 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 
+                        className="w-20 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
                           focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent
-                          hover:border-gray-300 transition-colors"
+                          hover:border-gray-300 dark:hover:border-gray-500 transition-colors"
                       />
                     </td>
                   ))}
 
                   {/* Puntaje total */}
-                  <td className="px-3 py-2 text-center text-sm text-gray-500 tabular-nums">
-                    <span className="bg-gray-100 px-2 py-0.5 rounded-full text-xs">
+                  <td className="px-3 py-2 text-center text-sm text-gray-500 dark:text-gray-400 tabular-nums">
+                    <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full text-xs">
                       {alumno.puntajeTotal || 0} / {pMaxTotal || 0}
                     </span>
                   </td>
@@ -260,8 +260,8 @@ export default function EvaluationTable({
                     <span
                       className={`inline-block px-3 py-1 rounded-lg font-semibold text-base min-w-[3rem] tabular-nums
                         ${alumno.nota >= (scale.nApr || 4)
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400"
+                          : "bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400"
                         }`}
                     >
                       {alumno.nota?.toFixed(1) ?? "—"}
@@ -272,7 +272,7 @@ export default function EvaluationTable({
                   <td className="pr-3 py-2 text-center">
                     <button
                       onClick={() => onDeleteAlumno?.(alumno.id)}
-                      className="text-gray-300 hover:text-red-400 transition-colors p-1 cursor-pointer"
+                      className="text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400 transition-colors p-1 cursor-pointer"
                       title="Eliminar alumno"
                       aria-label={`Eliminar a ${alumno.nombre || "alumno"}`}
                       type="button"
@@ -286,12 +286,12 @@ export default function EvaluationTable({
               <tr>
                 <td
                   colSpan={(criterios.length || 0) + 4}
-                  className="py-12 text-center text-sm text-gray-400"
+                  className="py-12 text-center text-sm text-gray-400 dark:text-gray-500"
                 >
                   <div className="space-y-2">
                     <span className="text-4xl">📝</span>
-                    <p>No hay alumnos en esta evaluación</p>
-                    <p className="text-xs">Agrega alumnos para comenzar a calcular notas</p>
+                    <p className="text-gray-600 dark:text-gray-400">No hay alumnos en esta evaluación</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">Agrega alumnos para comenzar a calcular notas</p>
                   </div>
                 </td>
               </tr>
