@@ -36,17 +36,9 @@ function validScale(scale) {
     && scale.exigencia is number;
 }
 
-// Verifica que los criterios tengan estructura válida
+// Verifica que los criterios tengan estructura válida (básico sin iteración)
 function validCriterios(criterios) {
-  return criterios.size() <= 50  // límite razonable de criterios
-    && criterios.all(c =>
-      c.keys().hasAll(['id', 'nombre', 'puntajeMax'])
-      && c.id is string
-      && c.nombre is string
-      && c.puntajeMax is number
-      && c.puntajeMax > 0
-      && c.puntajeMax <= 1000
-    );
+  return criterios.size() <= 50;  // límite razonable de criterios
 }
 
 // ═══════════════════════════════════════════════════════════════════
