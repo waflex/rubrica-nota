@@ -252,7 +252,7 @@ export function useEvaluations(user) {
       nombre: cloneName,
       escala: existing.escala ?? EMPTY_EVAL.escala,
       criterios: structuredClone(existing.criterios) ?? EMPTY_EVAL.criterios,
-      alumnos: [], // por diseño: la copia no trae alumnos ni puntajes
+      alumnos: structuredClone(existing.alumnos) ?? [],
     });
 
     return newId;
