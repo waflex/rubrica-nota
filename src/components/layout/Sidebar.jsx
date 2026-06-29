@@ -338,8 +338,8 @@ export default function Sidebar({
                     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
                 <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                  Se duplicarán los criterios y la escala. Los alumnos y puntajes
-                  no se incluyen en la copia.
+                  Se duplicarán los criterios, la escala, los alumnos y sus
+                  puntajes.
                 </p>
               </div>
             </div>
