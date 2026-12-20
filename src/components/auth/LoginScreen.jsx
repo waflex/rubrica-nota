@@ -28,7 +28,7 @@ export default function LoginScreen({
         {/* Título */}
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold text-gray-800">
-            Rúbricas de Notas
+            MiRubrica
           </h1>
           <p className="text-sm text-gray-500">
             Sistema de evaluación con escala chilena

@@ -31,15 +31,21 @@ import "./App.css";
 
 
 export default function App() {
-  const { user, loginLoading, handleLogin, handleLogout } = useAuth();
-  const { consent, hasConsent, acceptAll, acceptNecessary } = useConsent();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const auth = useAuth();
+  return <Workspace key={auth.user.uid} {...auth} />;
+}
+
+function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
+  const { hasConsent, acceptAll, acceptNecessary } = useConsent();
+  const { theme, toggleTheme } = useTheme();
 
   const {
     evaluaciones,
     evalActivaId,
     evalData,
     saving,
+    saveErrors,
+    retrySave,
     seleccionarEval,
     updateEvalData,
     undoEvalData,
@@ -118,6 +124,9 @@ export default function App() {
   );
 
   const handleAddCriterio = useCallback(() => {
+    if (!user.isAnonymous && criterios.length >= 50) {
+      return toast.error("La nube admite hasta 50 criterios por evaluación.");
+    }
     updateEvalData((prev) => ({
       ...prev,
       criterios: [
@@ -129,7 +138,7 @@ export default function App() {
         },
       ],
     }));
-  }, [updateEvalData]);
+  }, [updateEvalData, user.isAnonymous, criterios.length]);
 
   const handleUpdateCriterio = useCallback(
     (criterioId, campo, valor) => {
@@ -173,6 +182,11 @@ export default function App() {
 
   const handleImportRubrica = useCallback(
     (newCriterios, mode) => {
+      const total = newCriterios.length + (mode === "replace" ? 0 : criterios.length);
+      if (!user.isAnonymous && total > 50) {
+        toast.error("La nube admite hasta 50 criterios por evaluación.");
+        return false;
+      }
       updateEvalData((prev) => ({
         ...prev,
         criterios:
@@ -185,8 +199,15 @@ export default function App() {
             : prev.alumnos,
       }));
     },
-    [updateEvalData],
+    [updateEvalData, user.isAnonymous, criterios.length],
   );
+
+  const changeSession = (action) => () => {
+    if ((saving || saveErrors.length) && !window.confirm(
+      "Quedan cambios sin guardar. Si cambias de sesión ahora, podrías perderlos. ¿Continuar?"
+    )) return;
+    return action();
+  };
 
   const handleDataDeleted = useCallback(() => {
     // Resetear estado y cerrar sesión para limpiar todo
@@ -238,6 +259,7 @@ export default function App() {
           <Header
             user={user}
             saving={saving}
+            saveFailed={saveErrors.length > 0}
             theme={theme}
             onToggleTheme={toggleTheme}
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
@@ -258,8 +280,8 @@ export default function App() {
                   }),
               )
             }
-            onLogin={handleLogin}
-            onLogout={handleLogout}
+            onLogin={changeSession(handleLogin)}
+            onLogout={changeSession(handleLogout)}
             loginLoading={loginLoading}
             onOpenDataManagement={() => setShowDataManagement(true)}
             evalNombre={evalData.nombre}
@@ -276,6 +298,15 @@ export default function App() {
                 })
             }
           />
+
+          {saveErrors.map(({ id, nombre }) => (
+            <div key={id} role="alert" className="bg-red-100 text-red-900 px-4 py-2 text-sm">
+              No se guardaron los cambios de «{nombre || "Sin título"}». Mantén abierta esta pestaña.
+              <button className="ml-2 underline font-semibold" onClick={() => retrySave(id)}>
+                Reintentar
+              </button>
+            </div>
+          ))}
 
           {/* Área de contenido */}
           <main className="flex-1 p-6 overflow-auto">

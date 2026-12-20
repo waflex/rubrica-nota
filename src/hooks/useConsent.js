@@ -37,6 +37,15 @@ function loadConsent() {
   return null; // sin consentimiento guardado
 }
 
+function updateTracking(analytics) {
+  window.gtag?.("consent", "update", {
+    analytics_storage: analytics ? "granted" : "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
+}
+
 /**
  * Guarda el consentimiento en localStorage y actualiza gtag
  */
@@ -47,18 +56,12 @@ function saveConsent(consent) {
     console.warn("Error al guardar consentimiento:", e);
   }
 
-  // Actualizar gtag si está disponible
-  if (typeof gtag !== "undefined") {
-    gtag("consent", "update", {
-      analytics_storage: consent.analytics ? "granted" : "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
+  if (typeof window.gtag === "function") {
+    updateTracking(consent.analytics);
 
     // Si se acaba de aceptar analytics, enviar pageview
     if (consent.analytics) {
-      gtag("event", "page_view", {
+      window.gtag("event", "page_view", {
         page_title: document.title,
         page_location: window.location.href,
         page_path: window.location.pathname,
@@ -78,24 +81,9 @@ export function useConsent() {
     const saved = loadConsent();
     return saved ?? DENIED_CONSENT;
   });
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Marcar como cargado después del primer render
   useEffect(() => {
-    setIsLoaded(true);
+    updateTracking(loadConsent()?.analytics);
   }, []);
-
-  // Aplicar configuración de gtag al cargar
-  useEffect(() => {
-    if (typeof gtag !== "undefined") {
-      gtag("consent", "update", {
-        analytics_storage: consent.analytics ? "granted" : "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    }
-  }, []); // solo al montar
 
   /**
    * Aceptar todas las cookies (analytics + necesario)
@@ -130,7 +118,7 @@ export function useConsent() {
 
   return {
     consent,
-    isLoaded,
+    isLoaded: true,
     hasConsent,
     acceptAll,
     acceptNecessary,

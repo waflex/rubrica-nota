@@ -1,4 +1,4 @@
-# Rúbrica de Notas
+# MiRubrica
 
 Una aplicación web dedicada a docentes que utilizan rúbricas diariamente para facilitar el cálculo de notas. Basada en el sistema de evaluación chileno de [escaladenotas.cl](https://escaladenotas.cl), permite calcular notas finales según puntajes obtenidos y el porcentaje de exigencia configurado.
 

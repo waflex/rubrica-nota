@@ -1,3 +1,5 @@
+import { calcularEstadisticas } from "./calculations";
+import { DEFAULT_SCALE } from "./constants";
 // src/utils/exportExcel.js
 import ExcelJS from "exceljs";
 
@@ -11,25 +13,12 @@ function safeFilename(name) {
  * @param {Array} stats - Array opcional con puntajeTotal y nota por alumno (calcularEstadisticas devuelve esto)
  */
 export async function exportEvaluationToExcel(evalData, stats = null) {
-  const { nombre = "Evaluacion", criterios = [], alumnos = [], escala = {} } = evalData || {};
+  const { nombre = "Evaluacion", criterios = [], alumnos = [], escala = DEFAULT_SCALE } = evalData || {};
 
-  // Si no recibimos stats, calculamos puntaje total simple
-  let computedStats = stats;
-  if (!computedStats) {
-    // cálculo simple inline para evitar dependencia circular; se asume estructura mínima
-    const pMaxTotal = criterios.reduce((s, c) => s + Number(c.puntajeMax || 0), 0);
-    computedStats = alumnos.map((a) => {
-      const puntajeTotal = criterios.reduce((sum, c) => {
-        const v = a.puntajes?.[c.id];
-        return sum + (v !== undefined && v !== "" ? Number(v) : 0);
-      }, 0);
-      // nota no precisa precisión exacta aquí; dejar vacía para que el usuario la vea
-      return { ...a, puntajeTotal };
-    });
-  }
+  const computedStats = stats ?? calcularEstadisticas(alumnos, criterios, escala).stats;
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "rubrica-notas";
+  wb.creator = "MiRubrica";
   wb.created = new Date();
 
   // Hoja principal con notas

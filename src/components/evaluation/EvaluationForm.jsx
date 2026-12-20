@@ -15,6 +15,7 @@ export default function EvaluationForm({
   onUpdateEvalData,
   onAddAlumno,
   onDeleteAlumno,
+  onEditAlumno,
   onUpdatePuntaje,
   onAddCriterio,
   onUpdateCriterio,
@@ -24,7 +25,7 @@ export default function EvaluationForm({
   const [nuevoAlumno, setNuevoAlumno] = useState("");
   const inputRef = useRef(null);
 
-  const pMaxTotal = criterios.reduce((sum, c) => sum + Number(c.puntajeMax), 0);
+  const { pMaxTotal } = stats;
 
   const handleAddAlumno = () => {
     const nombre = nuevoAlumno.trim();
@@ -60,7 +61,8 @@ export default function EvaluationForm({
 
       {/* Tabla de evaluación */}
       <EvaluationTable
-        alumnos={alumnos}
+        alumnos={stats.stats}
+        onEditAlumno={onEditAlumno}
         criterios={criterios}
         scale={escala}
         pMaxTotal={pMaxTotal}

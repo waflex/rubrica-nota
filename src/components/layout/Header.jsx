@@ -15,6 +15,7 @@ import {
 export default function Header({
   user,
   saving,
+  saveFailed,
   theme,
   onToggleTheme,
   onToggleSidebar,
@@ -92,7 +93,7 @@ export default function Header({
             />
           ) : (
             <h1 className="font-semibold text-gray-800 dark:text-gray-200 text-base truncate">
-              Rúbricas de Notas
+              MiRubrica
             </h1>
           )}
         </div>
@@ -117,7 +118,9 @@ export default function Header({
           {/* Indicador de guardado */}
           {hasActiveEval && (
             <div className="hidden sm:block">
-              {saving ? (
+              {saveFailed ? (
+                <span className="text-xs text-red-600 dark:text-red-400">Sin guardar</span>
+              ) : saving ? (
                 <span className="text-xs text-gray-400 dark:text-gray-500 animate-pulse flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse"></span>
                   Guardando…

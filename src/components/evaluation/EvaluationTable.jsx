@@ -2,34 +2,6 @@
 import { useState } from "react";
 
 /**
- * Función helper local para calcular nota
- */
-function calcularNotaLocal(puntaje, scale, pMaxTotal) {
-  const { nMin, nMax, nApr, exigencia } = scale;
-  
-  if (pMaxTotal === 0) return nMin;
-  
-  const e = exigencia / 100;
-  const umbral = e * pMaxTotal;
-  
-  let nota;
-  if (puntaje < umbral) {
-    nota = umbral === 0 ? nMin : (nApr - nMin) * (puntaje / umbral) + nMin;
-  } else {
-    const denom = pMaxTotal * (1 - e);
-    nota = denom === 0 ? nMax : (nMax - nApr) * ((puntaje - umbral) / denom) + nApr;
-  }
-  
-  nota = Math.min(Math.max(nota, nMin), nMax);
-  const truncado = Math.floor(nota * 100) / 100;
-  const centesima = Math.round((truncado * 100) % 10);
-  
-  return centesima >= 5
-    ? Math.ceil(truncado * 10) / 10
-    : Math.floor(truncado * 10) / 10;
-}
-
-/**
  * Componente de tabla de evaluación con alumnos y puntajes
  */
 export default function EvaluationTable({
@@ -48,20 +20,7 @@ export default function EvaluationTable({
   const [editAlumnoNombre, setEditAlumnoNombre] = useState("");
   const [sortOrder, setSortOrder] = useState("none"); // none | asc | desc
 
-  // Calcular estadísticas por alumno
-  const alumnosConNotas = alumnos.map((alumno) => {
-    const puntajeTotal = criterios.reduce((sum, c) => {
-      const valor = alumno.puntajes?.[c.id];
-      return sum + (valor !== undefined && valor !== "" ? Number(valor) : 0);
-    }, 0);
-
-    const nota = calcularNotaLocal(puntajeTotal, scale, pMaxTotal);
-
-    return { ...alumno, puntajeTotal, nota };
-  });
-
-  // Apply sorting if requested
-  const displayedAlumnos = [...alumnosConNotas];
+  const displayedAlumnos = [...alumnos];
   if (sortOrder === "asc") {
     displayedAlumnos.sort((a, b) => a.nota - b.nota);
   } else if (sortOrder === "desc") {
