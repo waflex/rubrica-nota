@@ -1,3 +1,4 @@
+import { UserPlusIcon } from "@heroicons/react/24/outline";
 // src/components/evaluation/EvaluationTable.jsx
 import { useState } from "react";
 
@@ -90,23 +91,23 @@ export default function EvaluationTable({
                   ) : (
                     <div>
                       <div className="flex items-center justify-center gap-1.5">
-                        <span
+                        <button
                           className="cursor-pointer hover:text-blue-500 dark:hover:text-blue-400 transition-colors normal-case font-medium text-gray-600 dark:text-gray-400"
                           onClick={() => setEditandoCriterio(criterio.id)}
                           title="Clic para editar"
                         >
                           {criterio.nombre || "Sin nombre"}
-                        </span>
+                        </button>
                         <button
                           onClick={() => onDeleteCriterio?.(criterio.id)}
-                          className="text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
+                          className="text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
                           title="Eliminar criterio"
                           type="button"
                         >
                           ✕
                         </button>
                       </div>
-                      <div className="text-[11px] text-gray-300 dark:text-gray-600 font-normal normal-case mt-0.5">
+                      <div className="text-xs text-gray-500 dark:text-gray-400 font-normal normal-case mt-0.5">
                         máx {criterio.puntajeMax || 0}
                       </div>
                     </div>
@@ -141,8 +142,7 @@ export default function EvaluationTable({
           </thead>
 
           <tbody>
-               {displayedAlumnos.length > 0 ? (
-               displayedAlumnos.map((alumno, idx) => (
+            {displayedAlumnos.map((alumno, idx) => (
                 <tr
                   key={alumno.id}
                    className={`border-b border-gray-50 dark:border-gray-700/50 transition-colors
@@ -151,7 +151,7 @@ export default function EvaluationTable({
                 >
                   {/* Nombre alumno - Sticky */}
                     <td className={`px-5 py-2.5 font-medium text-gray-700 dark:text-gray-300 sticky left-0 z-[5]
-                      ${idx % 2 === 1 ? "bg-gray-50/50 dark:bg-gray-900/30" : "bg-white dark:bg-gray-800"}`}>
+                      ${idx % 2 === 1 ? "bg-gray-50 dark:bg-gray-900" : "bg-white dark:bg-gray-800"}`}>
                     <div className="flex items-center gap-2">
                       <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-xs 
                         flex items-center justify-center font-medium shrink-0">
@@ -164,28 +164,34 @@ export default function EvaluationTable({
                           onChange={(e) => setEditAlumnoNombre(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
-                              onEditAlumno?.(alumno.id, editAlumnoNombre.trim());
-                              setEditAlumnoId(null);
+                              e.currentTarget.blur();
                             }
                             if (e.key === "Escape") {
+                              setEditAlumnoNombre(alumno.nombre);
                               setEditAlumnoId(null);
                             }
                           }}
-                          onBlur={() => setEditAlumnoId(null)}
+                          onBlur={() => {
+                            if (editAlumnoNombre.trim()) onEditAlumno?.(alumno.id, editAlumnoNombre.trim());
+                            setEditAlumnoId(null);
+                          }}
                           className="w-full border border-gray-200 dark:border-gray-600 rounded px-2 py-1 text-sm bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
                         />
                       ) : (
-                        <span
-                          className="truncate cursor-text"
-                          onDoubleClick={() => {
+                        <button
+                          className="truncate text-left"
+                          onClick={() => {
                             setEditAlumnoId(alumno.id);
                             setEditAlumnoNombre(alumno.nombre || "");
                           }}
-                          title="Doble clic para editar"
+                          title="Editar nombre"
                         >
                           {alumno.nombre || "Sin nombre"}
-                        </span>
+                        </button>
                       )}
+                    </div>
+                    <div className="sm:hidden mt-1 text-xs font-semibold tabular-nums text-gray-600 dark:text-gray-300">
+                      Nota {alumno.nota.toFixed(1)}
                     </div>
                   </td>
 
@@ -197,6 +203,7 @@ export default function EvaluationTable({
                         min={0}
                         max={criterio.puntajeMax || 0}
                         step="0.5"
+                        aria-label={`${alumno.nombre}, ${criterio.nombre}`}
                         value={alumno.puntajes?.[criterio.id] ?? ""}
                         placeholder="—"
                         onChange={(e) => onUpdatePuntaje?.(alumno.id, criterio.id, e.target.value)}
@@ -231,7 +238,7 @@ export default function EvaluationTable({
                   <td className="pr-3 py-2 text-center">
                     <button
                       onClick={() => onDeleteAlumno?.(alumno.id)}
-                      className="text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400 transition-colors p-1 cursor-pointer"
+                      className="text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors p-1 cursor-pointer"
                       title="Eliminar alumno"
                       aria-label={`Eliminar a ${alumno.nombre || "alumno"}`}
                       type="button"
@@ -240,24 +247,17 @@ export default function EvaluationTable({
                     </button>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={(criterios.length || 0) + 4}
-                  className="py-12 text-center text-sm text-gray-400 dark:text-gray-500"
-                >
-                  <div className="space-y-2">
-                    <span className="text-4xl">📝</span>
-                    <p className="text-gray-600 dark:text-gray-400">No hay alumnos en esta evaluación</p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">Agrega alumnos para comenzar a calcular notas</p>
-                  </div>
-                </td>
-              </tr>
-            )}
+              ))}
           </tbody>
         </table>
       </div>
+      {!displayedAlumnos.length && (
+        <div className="text-center py-9 px-5">
+          <UserPlusIcon className="size-8 mx-auto mb-3 text-blue-600 dark:text-blue-400" />
+          <p className="font-semibold text-sm">Agrega tu primer alumno</p>
+          <p className="text-sm mt-1 text-gray-500 dark:text-gray-400">Escribe un nombre arriba o importa la lista del curso.</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   ArrowRightOnRectangleIcon,
+  UserGroupIcon, ClipboardDocumentListIcon, TableCellsIcon, DocumentTextIcon,
+  Bars3Icon, ArrowUpTrayIcon, ArrowDownTrayIcon, ChevronDownIcon,
   UserIcon,
   CloudArrowUpIcon,
   LockClosedIcon,
@@ -19,6 +21,8 @@ export default function Header({
   theme,
   onToggleTheme,
   onToggleSidebar,
+  sidebarOpen,
+  onHome,
   onImportAlumnos,
   onImportRubrica,
   onExportExcel,
@@ -66,7 +70,7 @@ export default function Header({
   }, [hasActiveEval, onUndo, onRedo]);
 
   return (
-    <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3">
+    <header className={"toolbar " + (hasActiveEval ? "editing " : "") + "bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3"}>
       <div className="flex items-center gap-3">
         {/* Botón menú sidebar */}
         <button
@@ -76,11 +80,14 @@ export default function Header({
           aria-label="Mostrar/ocultar menú lateral"
           title="Menú lateral"
         >
-          ☰
+          <Bars3Icon className="size-5" />
         </button>
 
         {/* Título / Nombre de evaluación */}
         <div className="flex-1 min-w-0">
+          <button onClick={onHome} className={"brand flex " + (sidebarOpen ? "lg:hidden" : "")}>
+            <img src="/favicon.svg" alt="" width="30" height="30" />MiRubrica
+          </button>
           {hasActiveEval ? (
             <input
               value={evalNombre}
@@ -92,14 +99,14 @@ export default function Header({
               aria-label="Nombre de la evaluación"
             />
           ) : (
-            <h1 className="font-semibold text-gray-800 dark:text-gray-200 text-base truncate">
-              MiRubrica
-            </h1>
+            <span className={"font-semibold hidden " + (sidebarOpen ? "lg:block" : "")}>
+              Inicio
+            </span>
           )}
         </div>
 
           {/* Acciones */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="tools flex items-center gap-2 shrink-0">
           {/* Botón modo oscuro */}
           <button
             onClick={onToggleTheme}
@@ -173,8 +180,8 @@ export default function Header({
                 aria-haspopup="true"
                 aria-expanded={showImportMenu}
               >
-                📥 Importar
-                <span className="text-gray-400 dark:text-gray-500">▼</span>
+                <ArrowUpTrayIcon className="size-4" /> Importar
+                <ChevronDownIcon className="size-3" />
               </button>
 
               {showImportMenu && (
@@ -190,7 +197,7 @@ export default function Header({
                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 
                       transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <span>📋</span>
+                    <UserGroupIcon className="size-4" />
                     Importar alumnos
                   </button>
                   <button
@@ -201,7 +208,7 @@ export default function Header({
                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 
                       transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <span>📊</span>
+                    <ClipboardDocumentListIcon className="size-4" />
                     Importar rúbrica
                   </button>
                 </div>
@@ -220,8 +227,8 @@ export default function Header({
                   aria-haspopup="true"
                   aria-expanded={showExportMenu}
                 >
-                  📤 Exportar
-                  <span className="text-gray-400 dark:text-gray-500">▼</span>
+                  <ArrowDownTrayIcon className="size-4" /> Exportar
+                  <ChevronDownIcon className="size-3" />
               </button>
 
               {showExportMenu && (
@@ -237,7 +244,7 @@ export default function Header({
                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 
                       transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <span>📤</span>
+                    <TableCellsIcon className="size-4" />
                     Exportar a Excel
                   </button>
                   <button
@@ -248,7 +255,7 @@ export default function Header({
                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 
                       transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <span>📄</span>
+                    <DocumentTextIcon className="size-4" />
                     Exportar a PDF
                   </button>
                 </div>
@@ -261,7 +268,8 @@ export default function Header({
             <button
                 onClick={onLogin}
                 disabled={loginLoading}
-                className="hidden sm:inline-flex items-center gap-1.5 bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600 text-white text-sm font-medium px-4 py-1.5
+                aria-label="Iniciar sesión"
+                className="inline-flex items-center gap-1.5 bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600 text-white text-sm font-medium px-4 py-1.5
       rounded-lg transition-colors cursor-pointer"
               >
                 {loginLoading ? (

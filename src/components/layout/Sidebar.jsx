@@ -3,7 +3,8 @@ import {
   CloudIcon,
   DocumentDuplicateIcon,
   DocumentPlusIcon,
-  Square2StackIcon,
+  XMarkIcon,
+  HomeIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
@@ -22,6 +23,9 @@ import KoFiButton from "../ui/KoFiButton";
  */
 export default function Sidebar({
   isOpen,
+  mobileOpen,
+  onClose,
+  onHome,
   evaluaciones,
   evalActivaId,
   onSelect,
@@ -85,59 +89,28 @@ export default function Sidebar({
   };
 
   return (
-    <aside
-      className={`
-        ${isOpen ? "w-64" : "w-0 overflow-hidden"}
-        transition-all duration-300 ease-in-out
-        bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col shrink-0
-      `}
-    >
-      {/* Header del sidebar */}
-      <div className="p-4 border-b border-gray-100 dark:border-gray-800">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">
-              <Square2StackIcon className="size-5 mx-2" />
-            </span>
-            <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-              Mis Rúbricas
-            </span>
-          </div>
+    <>
+      {mobileOpen && <button aria-label="Cerrar panel" onClick={onClose}
+        className="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" />}
+      <aside
+        onKeyDown={event => { if (event.key === "Escape") onClose(); }}
+        className={`sidebar ${isOpen ? "lg:flex" : "lg:hidden"} ${mobileOpen ? "flex" : "hidden"}
+          fixed lg:sticky top-0 left-0 z-50 lg:z-auto h-dvh w-[min(85vw,268px)]
+          bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex-col shrink-0`}
+      >
+      <div className="px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between mb-7">
+          <button className="brand" onClick={() => { onHome(); onClose(); }}>
+            <img src="/favicon.svg" alt="" width="36" height="36" />MiRubrica
+          </button>
+          <button className="lg:hidden p-2" onClick={onClose} aria-label="Cerrar menú"><XMarkIcon className="size-5" /></button>
         </div>
-
-        {/* Info del usuario */}
-        {user && (
-          <div className="flex items-center gap-2 mb-3">
-            {user.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt=""
-                className="w-8 h-8 rounded-full shrink-0"
-              />
-            ) : (
-              <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400 shrink-0">
-                {(user.displayName || user.email || "U")[0].toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">
-                {user.displayName || "Usuario"}
-              </p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 truncate">
-                {user.isAnonymous ? "Modo local" : user.email}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Botón crear evaluación */}
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2 
-            rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-        >
-          <DocumentPlusIcon className="size-5 mx-2" />
-          Nueva evaluación
+        <button className="primary w-full" onClick={() => setShowCreateModal(true)}>
+          <DocumentPlusIcon className="size-5" /> Nueva evaluación
+        </button>
+        <button className="home-link" aria-current={!evalActivaId ? "page" : undefined}
+          onClick={() => { onHome(); onClose(); }}>
+          <HomeIcon className="size-5" /> Inicio
         </button>
       </div>
 
@@ -145,19 +118,19 @@ export default function Sidebar({
       <div className="flex-1 overflow-y-auto">
         <div className="p-3">
           <p className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1 mb-2">
-            Evaluaciones
+            Mis evaluaciones
             {evaluaciones.length > 0 && (
-              <span className="ml-1 text-gray-300 dark:text-gray-600">
+              <span className="ml-1 text-gray-500 dark:text-gray-400">
                 ({evaluaciones.length})
               </span>
             )}
           </p>
 
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {evaluaciones.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">Sin evaluaciones</p>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Sin evaluaciones</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500">
                   Crea una para comenzar
                 </p>
               </div>
@@ -179,6 +152,7 @@ export default function Sidebar({
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       onSelect(eva.id);
@@ -189,7 +163,7 @@ export default function Sidebar({
                     <p className="text-sm truncate font-medium">
                       {eva.nombre || "Sin nombre"}
                     </p>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 truncate mt-0.5">
                       {eva.alumnos?.length || 0} alumnos ·{" "}
                       {eva.criterios?.length || 0} criterios
                     </p>
@@ -202,7 +176,7 @@ export default function Sidebar({
                     }}
                     disabled={deletingId === eva.id}
                     className={`
-                      opacity-0 group-hover:opacity-100 text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400
+                      lg:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 text-gray-500 dark:text-gray-400 hover:text-red-400 dark:hover:text-red-400
                       text-xs ml-2 transition-all p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30
                       ${evalActivaId === eva.id ? "opacity-100" : ""}
                       ${deletingId === eva.id ? "animate-pulse" : ""}
@@ -222,7 +196,7 @@ export default function Sidebar({
                       e.stopPropagation();
                       handleOpenClone(eva);
                     }}
-                    className={`opacity-0 group-hover:opacity-100 text-gray-300 dark:text-gray-600 hover:text-blue-500 dark:hover:text-blue-400 text-xs ml-1 transition-all p-1.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/30`}
+                    className={`lg:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 text-xs ml-1 transition-all p-1.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/30`}
                     title="Duplicar evaluación"
                     aria-label={`Duplicar ${eva.nombre}`}
                   >
@@ -236,12 +210,12 @@ export default function Sidebar({
       </div>
 
       {/* Footer del sidebar */}
-      <div className="p-3 border-t border-gray-100 dark:border-gray-800">
-        <div className="text-[10px] text-gray-400 dark:text-gray-500 text-center">
+      <div className="p-5 border-t border-gray-100 dark:border-gray-800">
+        <div className="text-xs text-gray-400 dark:text-gray-500 text-center">
           {user?.isAnonymous ? (
             <p className="flex items-center gap-1.5">
               <CircleStackIcon className="size-4 text-gray-500" />
-              Datos guardados localmente
+              Guardado en este dispositivo
             </p>
           ) : (
             <p className="flex items-center gap-1.5">
@@ -276,6 +250,7 @@ export default function Sidebar({
                   value={newEvalName}
                   onChange={(e) => setNewEvalName(e.target.value)}
                   onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
                     if (e.key === "Enter") handleCreate();
                     if (e.key === "Escape") setShowCreateModal(false);
                   }}
@@ -327,6 +302,7 @@ export default function Sidebar({
                   value={cloneName}
                   onChange={(e) => setCloneName(e.target.value)}
                   onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
                     if (e.key === "Enter") handleCloneConfirm();
                     if (e.key === "Escape") {
                       setShowCloneModal(false);
@@ -379,6 +355,7 @@ export default function Sidebar({
           </div>
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   );
 }

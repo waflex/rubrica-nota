@@ -17,15 +17,7 @@ import {
 } from "./components/import/ImportModals";
 import { localId } from "./utils/constants";
 import { calcularEstadisticas } from "./utils/calculations";
-import {
-  PencilSquareIcon,
-  UserGroupIcon,
-  AcademicCapIcon,
-  CalculatorIcon,
-  DocumentPlusIcon,
-  ClipboardDocumentListIcon,
-} from "@heroicons/react/24/outline";
-
+import Home from "./components/layout/Home";
 import "./App.css";
 
 
@@ -57,6 +49,7 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
     clonarEvaluacion,
   } = useEvaluations(user);
 
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useLocalStorage(
     "rubrica_sidebar_open",
     true,
@@ -69,9 +62,16 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
   const stats = calcularEstadisticas(alumnos, criterios, escala);
 
   const handleCreateEval = useCallback(
-    async (nombre) => {
-      const id = await crearEvaluacion(nombre);
-      if (id) seleccionarEval(id);
+    async (nombre, criterios) => {
+      try {
+        const id = await crearEvaluacion(nombre, criterios);
+        if (id) {
+          seleccionarEval(id);
+          setMobileOpen(false);
+        }
+      } catch {
+        toast.error("No se pudo crear la evaluación.");
+      }
     },
     [crearEvaluacion, seleccionarEval],
   );
@@ -223,15 +223,21 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="min-h-screen text-gray-900 dark:text-gray-100 bg-gray-50 dark:bg-gray-950 flex flex-col">
       {/* Fila principal: sidebar + contenido */}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <Sidebar
           isOpen={sidebarOpen}
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          onHome={() => seleccionarEval(null)}
           evaluaciones={evaluaciones}
           evalActivaId={evalActivaId}
-          onSelect={seleccionarEval}
+          onSelect={(id) => {
+            seleccionarEval(id);
+            setMobileOpen(false);
+          }}
           onDelete={handleDeleteEval}
           onCreate={handleCreateEval}
           onClone={async (id, nombre) => {
@@ -262,7 +268,11 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
             saveFailed={saveErrors.length > 0}
             theme={theme}
             onToggleTheme={toggleTheme}
-            onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+            onHome={() => seleccionarEval(null)}
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={() => window.matchMedia("(min-width: 1024px)").matches
+              ? setSidebarOpen(prev => !prev)
+              : setMobileOpen(true)}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={undoEvalData}
@@ -309,67 +319,12 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
           ))}
 
           {/* Área de contenido */}
-          <main className="flex-1 p-6 overflow-auto">
+          <main className="flex-1 px-4 py-5 sm:p-7 xl:p-10">
             {!evalActivaId ? (
-              <div className="flex flex-col items-center justify-center h-full text-center space-y-4 min-h-[60vh]">
-                <div className="flex flex-col items-center text-center space-y-4">
-                  <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                    <ClipboardDocumentListIcon className="size-10" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-gray-800 dark:text-gray-200 font-semibold text-lg">
-                      Selecciona o crea una evaluación
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md">
-                      Cada evaluación tiene su propia rúbrica, lista de alumnos
-                      y configuración de escala personalizada.
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleCreateEval()}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5
-                    rounded-xl transition-colors cursor-pointer shadow-sm hover:shadow-md flex items-center gap-2"
-                >
-                  <DocumentPlusIcon className="size-5 mx-1" />
-                  Crear mi primera evaluación
-                </button>
-
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
-                  {[
-                    {
-                      icon: <AcademicCapIcon className="size-5" />,
-                      text: "Define criterios con puntajes máximos",
-                    },
-                    {
-                      icon: <UserGroupIcon className="size-5" />,
-                      text: "Agrega alumnos manualmente o por archivo",
-                    },
-                    {
-                      icon: <CalculatorIcon className="size-5" />,
-                      text: "Calcula notas con escala chilena",
-                    },
-                    {
-                      icon: <PencilSquareIcon className="size-5" />,
-                      text: "Guarda en la nube o localmente",
-                    },
-                  ].map((tip, i) => (
-                    <div
-                      key={i}
-                      className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 flex items-center gap-2"
-                    >
-                      <span className="text-lg">{tip.icon}</span>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 text-left">
-                        {tip.text}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-               
-              </div>
+              <Home onCreate={handleCreateEval} recent={evaluaciones[0]} onSelect={seleccionarEval} />
             ) : (
               <EvaluationForm
+                key={evalActivaId}
                 evalData={evalData}
                 saving={saving}
                 stats={stats}

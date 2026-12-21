@@ -93,3 +93,18 @@ it("descarta los guardados pendientes al eliminar una evaluación", async () => 
   expect(api.evalActivaId).toBeNull();
   expect(api.saveErrors).toEqual([]);
 });
+
+it("conserva la rúbrica personalizada al volver al inicio y retomar", async () => {
+  const criterios = [{ id: "c1", nombre: "Exposición", puntajeMax: 100 }];
+  let id;
+  await act(async () => { id = await api.crearEvaluacion("Ejemplo", criterios); });
+  select(id);
+  rename("Disertación individual");
+  select(null);
+  expect(api.evalActivaId).toBeNull();
+  expect(api.canUndo).toBe(false);
+  await waitForSave();
+  select(id);
+  expect(api.evalData.nombre).toBe("Disertación individual");
+  expect(api.evalData.criterios).toEqual(criterios);
+});

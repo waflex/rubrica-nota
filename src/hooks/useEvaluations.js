@@ -105,8 +105,13 @@ export function useEvaluations(user) {
     const previous = current.current?.id;
     if (id === previous) return;
     const item = pending.current.get(id)?.data ?? list.current.find(e => e.id === id);
-    if (!item) return;
+    if (id !== null && !item) return;
     if (previous && !pending.current.get(previous)?.failed) flush(previous);
+    if (id === null) {
+      current.current = null;
+      showCurrent();
+      return;
+    }
     const { nombre = "", escala = EMPTY_EVAL.escala,
       criterios = EMPTY_EVAL.criterios, alumnos = [] } = item;
     current.current = { id, data: { nombre, escala, criterios, alumnos } };
@@ -152,14 +157,14 @@ export function useEvaluations(user) {
   const undoEvalData = useCallback(() => restore("past", "future"), [restore]);
   const redoEvalData = useCallback(() => restore("future", "past"), [restore]);
 
-  const crearEvaluacion = useCallback(async (nombre) => {
+  const crearEvaluacion = useCallback(async (nombre, criterios = EMPTY_EVAL.criterios) => {
     if (!storageRef.current) return null;
 
     const evalName = nombre?.trim() || "Nueva evaluación";
     const id = await storageRef.current.create({
       nombre: evalName,
       escala: EMPTY_EVAL.escala,
-      criterios: EMPTY_EVAL.criterios,
+      criterios,
       alumnos: [],
     });
 
