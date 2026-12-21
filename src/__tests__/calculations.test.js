@@ -29,3 +29,14 @@ describe('calculations', () => {
     expect(res.pMaxTotal).toBe(5)
   })
 })
+
+it("mantiene el 1 por defecto en el promedio hasta ingresar puntajes", () => {
+  const escala = { nMin: 1, nMax: 7, nApr: 4, exigencia: 60 }
+  const criterios = [{ id: "c1", puntajeMax: 10 }]
+  const alumnos = [{ puntajes: {} }, { puntajes: { c1: 10 } }]
+  const inicial = calcularEstadisticas(alumnos, criterios, escala)
+  expect(inicial.stats.map(a => a.nota)).toEqual([1, 7])
+  expect(inicial.promedio).toBe("4.0")
+  alumnos[0].puntajes.c1 = 6
+  expect(calcularEstadisticas(alumnos, criterios, escala).promedio).toBe("5.5")
+})

@@ -156,7 +156,7 @@ export function ImportRubricaModal({ onClose, onImport }) {
       puntajeMax: r.puntajeMax,
     }));
 
-    onImport(newCriterios, mode);
+    if (onImport(newCriterios, mode) === false) return;
     toast.success('Rúbrica importada');
     onClose();
   };

@@ -17,18 +17,21 @@ export function useAuth() {
 
   // Escuchar cambios de autenticación de Firebase
   useEffect(() => {
+    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
         // Usuario autenticado con Google
         setUser(firebaseUser);
+      } else {
+        setUser(prev => prev.isAnonymous ? prev : { isAnonymous: true, uid: "local" });
       }
-      // Si no hay usuario de Firebase, mantenemos el anónimo
     });
     return () => unsubscribe();
   }, []);
 
   // Iniciar sesión con Google
   const handleLogin = useCallback(async () => {
+    if (!auth) return;
     setLoginLoading(true);
     try {
       await signInWithPopup(auth, provider);

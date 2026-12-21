@@ -15,6 +15,7 @@ export default function EvaluationForm({
   onUpdateEvalData,
   onAddAlumno,
   onDeleteAlumno,
+  onEditAlumno,
   onUpdatePuntaje,
   onAddCriterio,
   onUpdateCriterio,
@@ -24,7 +25,7 @@ export default function EvaluationForm({
   const [nuevoAlumno, setNuevoAlumno] = useState("");
   const inputRef = useRef(null);
 
-  const pMaxTotal = criterios.reduce((sum, c) => sum + Number(c.puntajeMax), 0);
+  const { pMaxTotal } = stats;
 
   const handleAddAlumno = () => {
     const nombre = nuevoAlumno.trim();
@@ -58,29 +59,19 @@ export default function EvaluationForm({
         escala={escala}
       />
 
-      {/* Tabla de evaluación */}
-      <EvaluationTable
-        alumnos={alumnos}
-        criterios={criterios}
-        scale={escala}
-        pMaxTotal={pMaxTotal}
-        onUpdatePuntaje={onUpdatePuntaje}
-        onDeleteAlumno={onDeleteAlumno}
-        onEditCriterio={onUpdateCriterio}
-        onDeleteCriterio={onDeleteCriterio}
-      />
-
-      {/* Acciones inferiores */}
+      <h2 className="text-xl font-bold tracking-tight">Puntajes por alumno</h2>
+      {/* Acciones */}
       <div className="flex flex-wrap gap-3 items-center">
         {/* Input para nuevo alumno */}
-        <div className="flex-1 min-w-50 flex gap-2">
+        <div className="flex-1 min-w-0 basis-64 flex gap-2">
           <input
             ref={inputRef}
             value={nuevoAlumno}
             onChange={(e) => setNuevoAlumno(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddAlumno()}
-            placeholder="Nombre del alumno..."
-            className="flex-1 border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
+            aria-label="Nombre del alumno"
+            placeholder="Nombre del alumno"
+            className="flex-1 min-w-0 border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
               placeholder:text-gray-400 dark:placeholder:text-gray-500"
           />
@@ -89,7 +80,7 @@ export default function EvaluationForm({
             className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 
               rounded-lg transition-colors cursor-pointer shrink-0"
           >
-            + Agregar
+            + Agregar alumno
           </button>
         </div>
 
@@ -103,13 +94,26 @@ export default function EvaluationForm({
         </button>
       </div>
 
+      <EvaluationTable
+        alumnos={stats.stats}
+        onEditAlumno={onEditAlumno}
+        criterios={criterios}
+        scale={escala}
+        pMaxTotal={pMaxTotal}
+        onUpdatePuntaje={onUpdatePuntaje}
+        onDeleteAlumno={onDeleteAlumno}
+        onEditCriterio={onUpdateCriterio}
+        onDeleteCriterio={onDeleteCriterio}
+      />
+
       {/* Fórmula aplicada */}
-      <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl px-5 py-4">
+      <details className="text-sm rounded-xl py-3">
+        <summary className="cursor-pointer">¿Cómo se calcula la nota?</summary>
         <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
           <span className="font-semibold text-gray-500 dark:text-gray-400">Fórmula aplicada: </span>
           {getFormulaText(escala)}
         </p>
-      </div>
+      </details>
     </div>
   );
 }

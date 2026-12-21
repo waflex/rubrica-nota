@@ -1,2 +1,27 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --color-blue-50: #f1eeff;
+  --color-blue-100: #e6e0ff;
+  --color-blue-200: #d2c8ff;
+  --color-blue-300: #bcb0ff;
+  --color-blue-400: #ad9aff;
+  --color-blue-500: #8062ea;
+  --color-blue-600: #6346de;
+  --color-blue-700: #5036c2;
+  --color-blue-800: #43279b;
+  --color-blue-900: #372b72;
+  --color-gray-50: #f8f9fd;
+  --color-gray-100: #f0f1f8;
+  --color-gray-200: #e2e4ee;
+  --color-gray-300: #c7cadd;
+  --color-gray-400: #9196b0;
+  --color-gray-500: #626981;
+  --color-gray-600: #525872;
+  --color-gray-700: #393f59;
+  --color-gray-800: #24283e;
+  --color-gray-900: #191d32;
+  --color-gray-950: #111425;
+}

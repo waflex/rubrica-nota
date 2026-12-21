@@ -303,7 +303,7 @@ class FirebaseStorage {
       callback(evaluations);
     }, (error) => {
       console.error("Error en suscripción Firebase:", error);
-      callback([]);
+      // Un fallo de lectura no significa que se hayan eliminado los documentos.
     });
   }
 }

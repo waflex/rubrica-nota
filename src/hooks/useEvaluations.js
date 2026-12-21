@@ -5,234 +5,166 @@ import { EMPTY_EVAL } from "../utils/constants";
 
 export function useEvaluations(user) {
   const [evaluaciones, setEvaluaciones] = useState([]);
-  const [evalActivaId, setEvalActivaId] = useState(null);
-  const [evalData, setEvalData] = useState(EMPTY_EVAL);
+  const [active, setActive] = useState(null);
   const [saving, setSaving] = useState(false);
-
-  // Historial para undo/redo
-  const pastStatesRef = useRef([]);
-  const futureStatesRef = useRef([]);
-  const [canUndo, setCanUndo] = useState(false);
-  const [canRedo, setCanRedo] = useState(false);
-  const pendingSnapshotRef = useRef(null);
-  const historyTimerRef = useRef(null);
-
+  const [saveErrors, setSaveErrors] = useState([]);
   const storageRef = useRef(null);
-  const saveTimer = useRef(null);
-  const evalDataRef = useRef(evalData);
-  const userRef = useRef(user);
+  const list = useRef([]);
+  const current = useRef(null);
+  const pending = useRef(new Map());
+  const history = useRef({ past: [], future: [] });
+  const evalActivaId = active?.id ?? null;
+  const evalData = active?.data ?? EMPTY_EVAL;
+  const canUndo = !!active?.canUndo;
+  const canRedo = !!active?.canRedo;
 
-  useEffect(() => {
-    evalDataRef.current = evalData;
-  }, [evalData]);
+  const showCurrent = useCallback(() => {
+    setActive(current.current && {
+      ...current.current,
+      canUndo: history.current.past.length > 0,
+      canRedo: history.current.future.length > 0,
+    });
+  }, []);
 
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
+  const showStatus = useCallback(() => {
+    const jobs = [...pending.current.values()];
+    setSaving(jobs.some(job => !job.failed));
+    setSaveErrors(jobs.filter(job => job.failed).map(({ id, data }) => ({
+      id, nombre: data.nombre,
+    })));
+  }, []);
+
+  // Cada escritura conserva su documento y su propia versión de los datos.
+  const flush = useCallback(async (id) => {
+    const job = pending.current.get(id);
+    if (!job || job.running) return;
+    clearTimeout(job.timer);
+    job.running = true;
+    job.failed = false;
+    showStatus();
+    try {
+      await job.storage.update(id, job.data);
+      if (pending.current.get(id) === job) pending.current.delete(id);
+    } catch {
+      job.failed = true;
+    } finally {
+      job.running = false;
+      if (storageRef.current === job.storage) showStatus();
+    }
+  }, [showStatus]);
 
   useEffect(() => {
     if (!user) return;
-
-    storageRef.current = getStorageService(user);
-
-    const unsubscribe = storageRef.current.subscribe((newEvaluaciones) => {
-      setEvaluaciones(newEvaluaciones);
-
-      setEvalActivaId((prevId) => {
-        if (prevId && !newEvaluaciones.find((e) => e.id === prevId)) {
-          setTimeout(() => setEvalData(EMPTY_EVAL), 0);
-          return null;
+    const storage = getStorageService(user);
+    storageRef.current = storage;
+    const jobs = pending.current;
+    const unsubscribe = storage.subscribe((items) => {
+      list.current = items;
+      setEvaluaciones(items);
+      const ids = new Set(items.map(item => item.id));
+      for (const [id, job] of jobs) {
+        if (!ids.has(id)) {
+          clearTimeout(job.timer);
+          jobs.delete(id);
+          showStatus();
         }
-        return prevId;
-      });
+      }
+      if (current.current && !ids.has(current.current.id)) {
+        current.current = null;
+        showCurrent();
+      }
     });
 
-    return () => {
-      if (unsubscribe) unsubscribe();
-      storageRef.current = null;
-      clearTimeout(saveTimer.current);
+    const flushAll = () => {
+      for (const id of jobs.keys()) flush(id);
     };
-  }, [user]);
+    const beforeUnload = (event) => {
+      if (!jobs.size) return;
+      flushAll();
+      if (!user.isAnonymous || [...jobs.values()].some(job => job.failed)) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) flushAll();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      unsubscribe?.();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("beforeunload", beforeUnload);
+      flushAll();
+      jobs.clear();
+      storageRef.current = null;
+    };
+  }, [user, flush, showCurrent, showStatus]);
 
   const seleccionarEval = useCallback((id) => {
-    setEvalActivaId(id);
-
-    // Limpiar historial al cambiar de evaluación
-    clearTimeout(historyTimerRef.current);
-    pendingSnapshotRef.current = null;
-    pastStatesRef.current = [];
-    futureStatesRef.current = [];
-    setCanUndo(false);
-    setCanRedo(false);
-
-    setEvaluaciones((prev) => {
-      const evaluacion = prev.find((e) => e.id === id);
-
-      if (evaluacion) {
-        setEvalData({
-          nombre: evaluacion.nombre ?? "",
-          escala: evaluacion.escala ?? EMPTY_EVAL.escala,
-          criterios: evaluacion.criterios ?? EMPTY_EVAL.criterios,
-          alumnos: evaluacion.alumnos ?? [],
-        });
-      } else {
-        setEvalData(EMPTY_EVAL);
-      }
-
-      return prev;
-    });
-  }, []);
-
-  const saveEval = useCallback(async (id, data) => {
-    if (!userRef.current || !id || !storageRef.current) return;
-
-    setSaving(true);
-    try {
-      await storageRef.current.update(id, {
-        nombre: data.nombre,
-        escala: data.escala,
-        criterios: data.criterios,
-        alumnos: data.alumnos,
-      });
-    } catch (error) {
-      console.error("Error al guardar:", error);
-    } finally {
-      setSaving(false);
-    }
-  }, []);
-
-  const updateEvalData = useCallback(
-    (updater) => {
-      setEvalData((prev) => {
-        const next = typeof updater === "function" ? updater(prev) : updater;
-
-        if (prev !== next) {
-          // Guardar el primer estado como snapshot pendiente (debounced)
-          if (pendingSnapshotRef.current === null) {
-            pendingSnapshotRef.current = prev;
-          }
-
-          futureStatesRef.current = [];
-          setCanRedo(false);
-
-          // Debounce: push al historial tras 1.5s de inactividad
-          clearTimeout(historyTimerRef.current);
-          historyTimerRef.current = setTimeout(() => {
-            if (pendingSnapshotRef.current !== null) {
-              pastStatesRef.current = [
-                ...pastStatesRef.current.slice(-49),
-                pendingSnapshotRef.current,
-              ];
-              pendingSnapshotRef.current = null;
-              setCanUndo(pastStatesRef.current.length > 0);
-            }
-          }, 1500);
-        }
-
-        clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => {
-          if (evalActivaId && storageRef.current) {
-            saveEval(evalActivaId, evalDataRef.current);
-          }
-        }, 1500);
-
-        return next;
-      });
-    },
-    [evalActivaId, saveEval]
-  );
-
-  // Undo: restaurar el estado anterior
-  const undoEvalData = useCallback(() => {
-    clearTimeout(historyTimerRef.current);
-
-    // Si hay snapshot pendiente, restaurarlo directamente
-    if (pendingSnapshotRef.current !== null) {
-      const targetState = pendingSnapshotRef.current;
-      pendingSnapshotRef.current = null;
-
-      setEvalData((current) => {
-        futureStatesRef.current = [current, ...futureStatesRef.current];
-        return targetState;
-      });
-
-      setCanRedo(futureStatesRef.current.length > 0);
-      // canUndo no cambia — no se agregó nada a past
-
-      clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        if (evalActivaId && storageRef.current) {
-          saveEval(evalActivaId, targetState);
-        }
-      }, 1500);
+    const previous = current.current?.id;
+    if (id === previous) return;
+    const item = pending.current.get(id)?.data ?? list.current.find(e => e.id === id);
+    if (id !== null && !item) return;
+    if (previous && !pending.current.get(previous)?.failed) flush(previous);
+    if (id === null) {
+      current.current = null;
+      showCurrent();
       return;
     }
+    const { nombre = "", escala = EMPTY_EVAL.escala,
+      criterios = EMPTY_EVAL.criterios, alumnos = [] } = item;
+    current.current = { id, data: { nombre, escala, criterios, alumnos } };
+    history.current = { past: [], future: [] };
+    showCurrent();
+  }, [flush, showCurrent]);
 
-    const past = pastStatesRef.current;
-    if (past.length === 0) {
-      setCanUndo(false);
-      return;
+  const apply = useCallback((data) => {
+    const { id } = current.current;
+    current.current = { id, data };
+    showCurrent();
+    clearTimeout(pending.current.get(id)?.timer);
+    pending.current.set(id, {
+      id, data, storage: storageRef.current,
+      timer: setTimeout(() => flush(id), 1500),
+    });
+    showStatus();
+  }, [flush, showCurrent, showStatus]);
+
+  const updateEvalData = useCallback((updater) => {
+    if (!current.current) return;
+    const { data } = current.current;
+    const next = typeof updater === "function" ? updater(data) : updater;
+    if (next === data) return;
+    const h = history.current;
+    const now = Date.now();
+    if (!h.lastEdit || now - h.lastEdit >= 1500) {
+      h.past = [...h.past.slice(-49), data];
     }
+    h.lastEdit = now;
+    h.future = [];
+    apply(next);
+  }, [apply]);
 
-    const newPast = [...past];
-    const previous = newPast.pop();
+  const restore = useCallback((from, to) => {
+    const h = history.current;
+    if (!current.current || !h[from].length) return;
+    h.lastEdit = null;
+    h[to].push(current.current.data);
+    apply(h[from].pop());
+  }, [apply]);
 
-    setEvalData((current) => {
-      futureStatesRef.current = [current, ...futureStatesRef.current];
-      return previous;
-    });
+  const undoEvalData = useCallback(() => restore("past", "future"), [restore]);
+  const redoEvalData = useCallback(() => restore("future", "past"), [restore]);
 
-    pastStatesRef.current = newPast;
-    setCanUndo(pastStatesRef.current.length > 0);
-    setCanRedo(futureStatesRef.current.length > 0);
-
-    // Guardar el estado restaurado
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      if (evalActivaId && storageRef.current) {
-        saveEval(evalActivaId, previous);
-      }
-    }, 1500);
-  }, [evalActivaId, saveEval]);
-
-  // Redo: restaurar el siguiente estado
-  const redoEvalData = useCallback(() => {
-    // Al hacer redo, cancelar cualquier snapshot pendiente
-    clearTimeout(historyTimerRef.current);
-    pendingSnapshotRef.current = null;
-
-    const future = futureStatesRef.current;
-    if (future.length === 0) return;
-
-    const newFuture = [...future];
-    const next = newFuture.shift();
-
-    setEvalData((current) => {
-      pastStatesRef.current = [...pastStatesRef.current, current];
-      return next;
-    });
-
-    futureStatesRef.current = newFuture;
-    setCanUndo(pastStatesRef.current.length > 0);
-    setCanRedo(futureStatesRef.current.length > 0);
-
-    // Guardar el estado restaurado
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      if (evalActivaId && storageRef.current) {
-        saveEval(evalActivaId, next);
-      }
-    }, 1500);
-  }, [evalActivaId, saveEval]);
-
-  const crearEvaluacion = useCallback(async (nombre) => {
-    if (!userRef.current || !storageRef.current) return null;
+  const crearEvaluacion = useCallback(async (nombre, criterios = EMPTY_EVAL.criterios) => {
+    if (!storageRef.current) return null;
 
     const evalName = nombre?.trim() || "Nueva evaluación";
     const id = await storageRef.current.create({
       nombre: evalName,
       escala: EMPTY_EVAL.escala,
-      criterios: EMPTY_EVAL.criterios,
+      criterios,
       alumnos: [],
     });
 
@@ -241,8 +173,9 @@ export function useEvaluations(user) {
 
   const clonarEvaluacion = useCallback(async (id, nombre) => {
     if (!storageRef.current || !id) return null;
-    const existing = await storageRef.current.get(id);
-    if (!existing) return null;
+    const storage = storageRef.current;
+    const existing = pending.current.get(id)?.data ?? await storage.get(id);
+    if (!existing || storage !== storageRef.current) return null;
 
     const cloneName =
       nombre?.trim() ||
@@ -263,29 +196,13 @@ export function useEvaluations(user) {
     await storageRef.current.delete(id);
   }, []);
 
-  // ✅ Reset de evaluaciones
-  const resetEvaluations = useCallback(() => {
-    setEvaluaciones([]);
-    setEvalActivaId(null);
-    setEvalData(EMPTY_EVAL);
-    storageRef.current = null;
-    clearTimeout(saveTimer.current);
-    clearTimeout(historyTimerRef.current);
-    pendingSnapshotRef.current = null;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      clearTimeout(saveTimer.current);
-      clearTimeout(historyTimerRef.current);
-    };
-  }, []);
-
   return {
     evaluaciones,
     evalActivaId,
     evalData,
     saving,
+    saveErrors,
+    retrySave: flush,
     seleccionarEval,
     updateEvalData,
     undoEvalData,
@@ -295,6 +212,5 @@ export function useEvaluations(user) {
     crearEvaluacion,
     eliminarEvaluacion,
     clonarEvaluacion,
-    resetEvaluations, // ✅ Exportado
   };
 }

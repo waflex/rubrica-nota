@@ -1,3 +1,4 @@
+import { AdjustmentsHorizontalIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 // src/components/evaluation/ScaleConfig.jsx
 import { SCALE_FIELDS } from "../../utils/constants";
 
@@ -8,17 +9,18 @@ import { SCALE_FIELDS } from "../../utils/constants";
  */
 export default function ScaleConfig({ scale, onChange }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
-          Configuración de escala
-        </p>
-        <span className="text-xs text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
-          Chilena
+    <details className="group rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+      <summary className="flex items-center gap-3 p-4 text-sm">
+        <AdjustmentsHorizontalIcon className="size-5 text-blue-600 dark:text-blue-400 shrink-0" />
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <strong>Escala de notas</strong>
+          <span className="text-gray-500 dark:text-gray-300 text-xs sm:text-sm">
+            {scale.nMin} a {scale.nMax} · Aprobación {scale.nApr} · Exigencia {scale.exigencia}%
+          </span>
         </span>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <ChevronDownIcon className="size-4 ml-auto shrink-0 group-open:rotate-180" />
+      </summary>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 pb-4">
         {SCALE_FIELDS.map(({ label, key, step, min, max }) => (
           <div key={key}>
             <label 
@@ -50,28 +52,6 @@ export default function ScaleConfig({ scale, onChange }) {
         ))}
       </div>
 
-      {/* Vista previa de la escala */}
-      <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-          <span className="font-medium">Rango:</span>
-          <span className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400 px-2 py-0.5 rounded">
-            {scale.nMin}
-          </span>
-          <span>→</span>
-          <span className="bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-400 px-2 py-0.5 rounded">
-            {scale.nApr}
-          </span>
-          <span>→</span>
-          <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded">
-            {scale.nMax}
-          </span>
-          <span className="ml-2">|</span>
-          <span className="ml-2">Exigencia:</span>
-          <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded font-medium">
-            {scale.exigencia}%
-          </span>
-        </div>
-      </div>
-    </div>
+    </details>
   );
 }
