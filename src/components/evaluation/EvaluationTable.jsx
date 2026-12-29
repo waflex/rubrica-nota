@@ -64,7 +64,7 @@ export default function EvaluationTable({
               </th>
 
               {/* Columnas de Criterios */}
-              {criterios.map((criterio) => (
+              {criterios.map((criterio,index) => (
                 <th
                   key={criterio.id}
                   className="px-3 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[120px]"
@@ -72,6 +72,7 @@ export default function EvaluationTable({
                   {editandoCriterio === criterio.id ? (
                     <div className="flex flex-col gap-1.5">
                       <input
+                        data-tour={index===0?"criterion-name":undefined}
                         value={criterio.nombre || ""}
                         onChange={(e) => onEditCriterio?.(criterio.id, "nombre", e.target.value)}
                         className="border border-gray-200 dark:border-gray-600 rounded-md px-2 py-1 text-xs text-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
@@ -81,6 +82,7 @@ export default function EvaluationTable({
                       <div className="flex items-center justify-center gap-1">
                         <input
                           type="number"
+                          data-tour={index===0?"criterion-max":undefined}
                           value={criterio.puntajeMax || 0}
                           min={1}
                           onChange={(e) => onEditCriterio?.(criterio.id, "puntajeMax", e.target.value)}
@@ -89,6 +91,7 @@ export default function EvaluationTable({
                         />
                         <span className="text-xs text-gray-400 dark:text-gray-500">pts</span>
                         <button
+                          data-tour={index===0?"criterion-save":undefined} aria-label="Confirmar edición del criterio"
                           onClick={() => setEditandoCriterio(null)}
                           className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 text-xs px-2 py-1 rounded-md 
                             hover:bg-green-200 dark:hover:bg-green-800 transition-colors cursor-pointer"
@@ -103,12 +106,14 @@ export default function EvaluationTable({
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           className="cursor-pointer hover:text-blue-500 dark:hover:text-blue-400 transition-colors normal-case font-medium text-gray-600 dark:text-gray-400"
+                          data-tour={index===0?"criterion-title":undefined}
                           onClick={() => setEditandoCriterio(criterio.id)}
                           title="Clic para editar"
                         >
                           {criterio.nombre || "Sin nombre"}
                         </button>
                         <button
+                          data-tour={index===0?"criterion-delete":undefined}
                           onClick={() => onDeleteCriterio?.(criterio.id)}
                           className="text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
                           aria-label={`Eliminar criterio ${criterio.nombre || "sin nombre"}`} title="Eliminar criterio"
@@ -131,7 +136,7 @@ export default function EvaluationTable({
               </th>
 
               {/* Columna Nota */}
-               <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[100px]">
+               <th data-tour="grade-column" className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[100px]">
                   <div className="flex items-center justify-center gap-2">
                     <span>Nota</span>
                     <div className="flex items-center gap-1">

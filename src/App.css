@@ -362,3 +362,18 @@ main{background:var(--paper);min-width:0}
 .rubric-dialog-panel:focus-visible{outline:none}
 
 .score-table input[aria-invalid="true"]{outline:2px solid #b25b19;outline-offset:1px;border-color:#b25b19}
+
+.evaluation-title{display:flex;align-items:center;gap:10px}
+.evaluation-title h1{margin-bottom:0}
+.tutorial-trigger{display:grid;place-items:center;color:var(--accent);background:var(--wash);width:39px;height:39px;border-radius:7px;flex-shrink:0;border:1px solid var(--line)}
+.tutorial-trigger:hover{border-color:var(--accent)}
+.rubric-tour.driver-popover{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-family:system-ui,sans-serif;max-width:min(340px,calc(100vw - 30px));box-shadow:0 8px 32px #1b153d35}
+.rubric-tour .driver-popover-title{font-size:17px;color:var(--ink);line-height:1.28}
+.rubric-tour .driver-popover-description{font-size:14px;line-height:1.55;color:var(--muted)}
+.rubric-tour .driver-popover-progress-text{color:var(--muted);font-size:11px}
+.rubric-tour .driver-popover-next-btn{border:0;border-radius:6px;background:#5636c8;color:white;text-shadow:none;padding:8px 14px;font-size:13px;font-weight:650}
+.rubric-tour .driver-popover-close-btn{color:var(--muted)}
+.rubric-tour .driver-popover-arrow-side-top{border-top-color:var(--panel)}
+.rubric-tour .driver-popover-arrow-side-bottom{border-bottom-color:var(--panel)}
+.rubric-tour .driver-popover-arrow-side-left{border-left-color:var(--panel)}
+.rubric-tour .driver-popover-arrow-side-right{border-right-color:var(--panel)}

@@ -35,7 +35,7 @@ export default function Modal({ title, onClose, children, size = "md", closeOnOv
         onClick={(e) => e.stopPropagation()}>
         {title && <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700 shrink-0">
           <h2 id={titleId} className="text-base font-semibold text-gray-800 dark:text-gray-200">{title}</h2>
-          <button onClick={onClose} className="text-gray-500 dark:text-gray-300 text-lg leading-none p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Cerrar modal">✕</button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-300 text-lg leading-none p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" data-tour="modal-close" aria-label="Cerrar modal">✕</button>
         </div>}
         <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">{children}</div>
       </div>
