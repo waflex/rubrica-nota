@@ -16,7 +16,7 @@ import {
   ImportRubricaModal,
 } from "./components/import/ImportModals";
 import { localId } from "./utils/constants";
-import { calcularEstadisticas } from "./utils/calculations";
+import { calcularEstadisticas, normalizarPuntaje } from "./utils/calculations";
 import Home from "./components/layout/Home";
 import "./App.css";
 
@@ -111,14 +111,13 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
 
   const handleUpdatePuntaje = useCallback(
     (alumnoId, criterioId, valor) => {
-      updateEvalData((prev) => ({
-        ...prev,
-        alumnos: prev.alumnos.map((a) =>
-          a.id === alumnoId
-            ? { ...a, puntajes: { ...a.puntajes, [criterioId]: valor } }
-            : a,
-        ),
-      }));
+      updateEvalData((prev) => {
+        const criterio=prev.criterios.find(c=>c.id===criterioId);
+        if(!criterio)return prev;
+        const puntaje=normalizarPuntaje(valor,criterio.puntajeMax);
+        return {...prev, alumnos:prev.alumnos.map(a=>a.id===alumnoId
+          ? {...a,puntajes:{...a.puntajes,[criterioId]:puntaje}}:a)};
+      });
     },
     [updateEvalData],
   );

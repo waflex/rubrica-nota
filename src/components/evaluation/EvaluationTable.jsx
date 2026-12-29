@@ -1,6 +1,16 @@
 import { UserPlusIcon } from "@heroicons/react/24/outline";
 // src/components/evaluation/EvaluationTable.jsx
 import { useState } from "react";
+import { normalizarPuntaje } from "../../utils/calculations";
+
+function ScoreInput({ alumno, criterio, onUpdatePuntaje }) {
+  const [draft,setDraft]=useState(null);
+  const saved=normalizarPuntaje(alumno.puntajes?.[criterio.id],criterio.puntajeMax);
+  const shown=draft??saved;
+  const exceeds=draft!==null&&draft!==""&&Number(draft)!==normalizarPuntaje(draft,criterio.puntajeMax);
+  return <input type="number" min={0} max={criterio.puntajeMax||0} step="0.5" aria-label={`${alumno.nombre}, ${criterio.nombre}`} title={`Puntaje entre 0 y ${criterio.puntajeMax||0}`} aria-invalid={exceeds||undefined} value={shown} placeholder="—" onFocus={()=>setDraft(String(saved))} onChange={e=>{setDraft(e.target.value);onUpdatePuntaje?.(alumno.id,criterio.id,normalizarPuntaje(e.target.value,criterio.puntajeMax))}} onBlur={()=>setDraft(null)} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}} className="w-20 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors"/>;
+}
+
 
 /**
  * Componente de tabla de evaluación con alumnos y puntajes
@@ -198,19 +208,7 @@ export default function EvaluationTable({
                   {/* Inputs de puntajes */}
                   {criterios.map((criterio) => (
                     <td key={criterio.id} className="px-3 py-2 text-center">
-                      <input
-                        type="number"
-                        min={0}
-                        max={criterio.puntajeMax || 0}
-                        step="0.5"
-                        aria-label={`${alumno.nombre}, ${criterio.nombre}`}
-                        value={alumno.puntajes?.[criterio.id] ?? ""}
-                        placeholder="—"
-                        onChange={(e) => onUpdatePuntaje?.(alumno.id, criterio.id, e.target.value)}
-                        className="w-20 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
-                          focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent
-                          hover:border-gray-300 dark:hover:border-gray-500 transition-colors"
-                      />
+                      <ScoreInput alumno={alumno} criterio={criterio} onUpdatePuntaje={onUpdatePuntaje}/>
                     </td>
                   ))}
 

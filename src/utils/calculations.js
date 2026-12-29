@@ -46,6 +46,14 @@ export function calcularNota(puntaje, scale, pMaxTotal) {
     : Math.floor(truncado * 10) / 10;
 }
 
+/** Normalize the score without filling unanswered cells. */
+export function normalizarPuntaje(valor, maximo) {
+  if(valor===undefined||valor===null||String(valor).trim()==="")return "";
+  const n=Number(valor), max=Number(maximo);
+  if(!Number.isFinite(n)||!Number.isFinite(max))return "";
+  return Math.min(Math.max(n,0),Math.max(max,0));
+}
+
 /**
  * Calcula el puntaje total de un alumno
  * @param {Object} alumno - Datos del alumno con puntajes
@@ -54,8 +62,8 @@ export function calcularNota(puntaje, scale, pMaxTotal) {
  */
 export function calcularPuntajeAlumno(alumno, criterios) {
   return criterios.reduce((sum, criterio) => {
-    const valor = alumno.puntajes?.[criterio.id];
-    return sum + (valor !== undefined && valor !== "" ? Number(valor) : 0);
+    const valor = normalizarPuntaje(alumno.puntajes?.[criterio.id],criterio.puntajeMax);
+    return sum + (valor === "" ? 0 : valor);
   }, 0);
 }
 
@@ -70,9 +78,10 @@ export function calcularEstadisticas(alumnos, criterios, scale) {
   const pMaxTotal = criterios.reduce((sum, c) => sum + Number(c.puntajeMax), 0);
   
   const stats = alumnos.map((alumno) => {
-    const puntaje = calcularPuntajeAlumno(alumno, criterios);
+    const puntajes=Object.fromEntries(criterios.map(c=>[c.id,normalizarPuntaje(alumno.puntajes?.[c.id],c.puntajeMax)]));
+    const puntaje = calcularPuntajeAlumno({ ...alumno,puntajes }, criterios);
     const nota = calcularNota(puntaje, scale, pMaxTotal);
-    return { ...alumno, puntajeTotal: puntaje, nota };
+    return { ...alumno, puntajes, puntajeTotal: puntaje, nota };
   });
 
   const promedio = stats.length > 0
