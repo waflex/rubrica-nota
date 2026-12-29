@@ -377,3 +377,31 @@ main{background:var(--paper);min-width:0}
 .rubric-tour .driver-popover-arrow-side-bottom{border-bottom-color:var(--panel)}
 .rubric-tour .driver-popover-arrow-side-left{border-left-color:var(--panel)}
 .rubric-tour .driver-popover-arrow-side-right{border-right-color:var(--panel)}
+
+/* Driver.js action instructions use explicit accessible theme colors. */
+.rubric-tour.driver-popover{
+  --driver-instruction-background:var(--wash);
+  --driver-instruction-color:var(--ink);
+  --driver-instruction-indicator-color:var(--accent);
+  --driver-instruction-done-background:#dff5ea;
+  --driver-instruction-done-color:#195e4b;
+  --driver-instruction-next-color:var(--muted);
+  --driver-feedback-color:#874318;
+}
+:root.dark .rubric-tour.driver-popover{
+  --driver-instruction-done-background:#173c34;
+  --driver-instruction-done-color:#a3e8cc;
+  --driver-feedback-color:#f2ca86;
+}
+.rubric-tour .driver-popover-instruction{
+  background:var(--driver-instruction-background);
+  color:var(--driver-instruction-color);
+}
+.rubric-tour .driver-popover-instruction-text{color:inherit;font-weight:600}
+.rubric-tour.driver-popover-instruction-done .driver-popover-instruction{
+  background:var(--driver-instruction-done-background);
+  color:var(--driver-instruction-done-color);
+}
+.rubric-tour .driver-popover-footer .driver-popover-next-btn[aria-disabled="true"]{
+  background:var(--wash);color:var(--muted);border:1px solid var(--line);
+}
