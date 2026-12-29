@@ -42,9 +42,9 @@ export default function EvaluationTable({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
+    <div className="evaluation-table bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="table-scroll overflow-x-auto" tabIndex={0} aria-label="Planilla de puntajes, desplazamiento horizontal">
+        <table className="w-full text-sm border-collapse score-table">
           <thead>
             <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/50">
               {/* Columna Alumno - Sticky */}
@@ -101,7 +101,7 @@ export default function EvaluationTable({
                         <button
                           onClick={() => onDeleteCriterio?.(criterio.id)}
                           className="text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
-                          title="Eliminar criterio"
+                          aria-label={`Eliminar criterio ${criterio.nombre || "sin nombre"}`} title="Eliminar criterio"
                           type="button"
                         >
                           ✕
@@ -251,6 +251,7 @@ export default function EvaluationTable({
           </tbody>
         </table>
       </div>
+      <p className="table-mobile-hint">Desliza para ver todos los criterios y la nota →</p>
       {!displayedAlumnos.length && (
         <div className="text-center py-9 px-5">
           <UserPlusIcon className="size-8 mx-auto mb-3 text-blue-600 dark:text-blue-400" />

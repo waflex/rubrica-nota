@@ -37,8 +37,9 @@ export default function EvaluationForm({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 animate-in fade-in duration-300">
+    <div className="evaluation-workspace max-w-6xl mx-auto space-y-5 animate-in fade-in duration-300">
       
+      <div className="evaluation-intro"><div><p className="small-kicker">CUADERNO DOCENTE / CORRECCIÓN</p><h1>Registro de evaluación</h1><p>Registra los puntajes por criterio. La nota se calcula automáticamente.</p></div><span className="evaluation-meta">{criterios.length} {criterios.length===1?"criterio":"criterios"} · {alumnos.length} {alumnos.length===1?"alumno":"alumnos"}</span></div>
       {/* Configuración de escala */}
       <ScaleConfig
         scale={escala}
@@ -59,9 +60,9 @@ export default function EvaluationForm({
         escala={escala}
       />
 
-      <h2 className="text-xl font-bold tracking-tight">Puntajes por alumno</h2>
+      <div className="grade-heading"><div><p className="small-kicker">PLANILLA DE CORRECCIÓN</p><h2>Puntajes por alumno</h2></div><small>Máximo: {pMaxTotal} puntos</small></div>
       {/* Acciones */}
-      <div className="flex flex-wrap gap-3 items-center">
+      <div className="grade-actions flex flex-wrap gap-3 items-center">
         {/* Input para nuevo alumno */}
         <div className="flex-1 min-w-0 basis-64 flex gap-2">
           <input
@@ -107,7 +108,7 @@ export default function EvaluationForm({
       />
 
       {/* Fórmula aplicada */}
-      <details className="text-sm rounded-xl py-3">
+      <details className="formula-note text-sm py-3">
         <summary className="cursor-pointer">¿Cómo se calcula la nota?</summary>
         <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
           <span className="font-semibold text-gray-500 dark:text-gray-400">Fórmula aplicada: </span>

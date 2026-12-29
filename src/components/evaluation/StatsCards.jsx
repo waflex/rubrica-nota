@@ -14,11 +14,11 @@ function StatCard({ label, value, icon, color = "blue" }) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-sm transition-shadow">
+    <div className={`stat-cell stat-${color}`}>
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mb-1 font-medium">{label}</p>
-          <p className="text-xl sm:text-2xl font-semibold text-gray-800 dark:text-gray-200 tabular-nums">
+          <p className="stat-label">{label}</p>
+          <p className="stat-value">
             {value}
           </p>
         </div>
@@ -47,7 +47,7 @@ export default function StatsCards({
     totalAlumnos > 0 ? ((aprobados / totalAlumnos) * 100).toFixed(0) : 0;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="stats-ledger">
       <StatCard
         label="Puntaje total"
         value={`${pMaxTotal} pts`}

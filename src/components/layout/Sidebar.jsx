@@ -117,7 +117,7 @@ export default function Sidebar({
       {/* Lista de evaluaciones */}
       <div className="flex-1 overflow-y-auto">
         <div className="p-3">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1 mb-2">
+          <p className="sidebar-section-label text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1 mb-2">
             Mis evaluaciones
             {evaluaciones.length > 0 && (
               <span className="ml-1 text-gray-500 dark:text-gray-400">
@@ -140,7 +140,7 @@ export default function Sidebar({
                   key={eva.id}
                   onClick={() => onSelect(eva.id)}
                   className={`
-                    group flex items-center justify-between rounded-lg px-3 py-2 cursor-pointer 
+                    evaluation-link group flex items-center justify-between rounded-lg px-3 py-2 cursor-pointer
                     transition-all duration-150
                     ${
                       evalActivaId === eva.id
@@ -150,6 +150,7 @@ export default function Sidebar({
                     ${deletingId === eva.id ? "opacity-50 pointer-events-none" : ""}
                   `}
                   role="button"
+                  aria-current={evalActivaId===eva.id?"page":undefined}
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;

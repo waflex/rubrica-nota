@@ -9,7 +9,7 @@ import { SCALE_FIELDS } from "../../utils/constants";
  */
 export default function ScaleConfig({ scale, onChange }) {
   return (
-    <details className="group rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+    <details className="scale-panel group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
       <summary className="flex items-center gap-3 p-4 text-sm">
         <AdjustmentsHorizontalIcon className="size-5 text-blue-600 dark:text-blue-400 shrink-0" />
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">

@@ -44,15 +44,16 @@ export default function Home({ onCreate, onSelect, recent }) {
 
   return (
     <div className="home mx-auto max-w-5xl animate-in">
+      <div className="home-kicker"><span><span className="index-mark">01</span> CUADERNO DOCENTE</span><span>ESCALA CHILENA · 1,0—7,0</span></div>
       <section className="welcome">
-        <div>
+        <div className="welcome-copy">
           <h1>De la rúbrica<br />a la <span>nota final.</span></h1>
-          <p>Define tus criterios, agrega alumnos y calcula las notas con la escala chilena.</p>
+          <p>Define criterios, registra puntajes y obtén las notas finales de tu curso. Más tiempo para enseñar.</p>
           <button className="primary" disabled={busy} onClick={() => create()}>
             <PlusIcon className="size-5" /> Crear evaluación
           </button>
         </div>
-        <img src="/cuaderno.svg" alt="" />
+        <div className="welcome-art"><img src="/cuaderno.svg" alt="" /><span className="art-caption"><span>01 / CRITERIOS</span><span>02 / PUNTAJES</span><span>03 / NOTAS</span></span></div>
       </section>
       {recent && (
         <button className="recent" onClick={() => onSelect(recent.id)}>
@@ -61,18 +62,18 @@ export default function Home({ onCreate, onSelect, recent }) {
           <ArrowRightIcon className="size-5 ml-auto shrink-0" />
         </button>
       )}
-      <h2 className="text-xl font-bold tracking-tight mt-9 mb-1">Plantillas rápidas</h2>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">Elige una rúbrica y adapta los criterios a tu clase.</p>
+      <div className="section-heading"><div><p className="small-kicker">EMPIEZA CON UNA BASE</p><h2>Plantillas rápidas</h2><p>Elige una rúbrica y adapta los criterios a tu clase.</p></div><span className="section-count">03 · PLANTILLAS</span></div>
       <div className="grid sm:grid-cols-3 gap-3 lg:gap-5">
-        {templates.map(item => (
-          <button className="template" key={item.name} onClick={() => setSelected(item)}>
-            <span className={"p-3 rounded-2xl " + item.color}><item.icon className="size-6" /></span>
+        {templates.map((item,index) => (
+          <button className={"template template-"+index} key={item.name} onClick={() => setSelected(item)}>
+            <span className={"template-icon " + item.color}><item.icon className="size-6" /></span>
             <ArrowUpRightIcon className="size-5 text-gray-400 justify-self-end" />
             <strong>{item.name}</strong>
             <small>{Object.keys(item.scores).length} criterios · 100 puntos</small>
           </button>
         ))}
       </div>
+      <div className="work-flow" aria-label="Flujo de evaluación"><span><b>01.</b> Configura criterios</span><span><b>02.</b> Registra los puntajes</span><span><b>03.</b> Exporta los resultados</span></div>
       {selected && (
         <Modal title={selected.name} size="sm" onClose={() => setSelected(null)}>
           <p className="text-sm mb-4">Puedes editar los criterios y puntajes después de crear la evaluación.</p>

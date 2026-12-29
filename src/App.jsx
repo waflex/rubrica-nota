@@ -223,7 +223,7 @@ function Workspace({ user, loginLoading, handleLogin, handleLogout }) {
   );
 
   return (
-    <div className="min-h-screen text-gray-900 dark:text-gray-100 bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="app-shell min-h-screen text-gray-900 dark:text-gray-100 bg-gray-50 dark:bg-gray-950 flex flex-col">
       {/* Fila principal: sidebar + contenido */}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
