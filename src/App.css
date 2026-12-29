@@ -357,3 +357,6 @@ main{background:var(--paper);min-width:0}
 .sidebar a[aria-label="Apóyame en Ko-fi"]{color:var(--book-text);border-color:#ffffff40;border-radius:7px;background:#ffffff09}
 .sidebar a[aria-label="Apóyame en Ko-fi"]:hover{background:#ffffff1d}
 .app-shell footer{background:var(--paper);color:var(--muted)}
+
+.rubric-dialog-panel{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.rubric-dialog-panel:focus-visible{outline:none}

@@ -9,6 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import KoFiButton from "../ui/KoFiButton";
+import Modal from "../ui/Modal";
 
 /**
  * Sidebar de navegación con lista de evaluaciones
@@ -231,130 +232,31 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* Modal para crear evaluación (inline en sidebar) */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm mx-4 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-              <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200">
-                Nueva evaluación
-              </h3>
+        <Modal title="Nueva evaluación" size="sm" onClose={() => setShowCreateModal(false)}>
+          <form onSubmit={e=>{e.preventDefault();handleCreate()}} className="space-y-4">
+            <p className="text-sm text-gray-600 dark:text-gray-300">Ingresa un nombre para identificar la evaluación.</p>
+            <label htmlFor="new-evaluation-name" className="block text-xs font-medium text-gray-600 dark:text-gray-300">Nombre de la evaluación</label>
+            <input id="new-evaluation-name" autoFocus value={newEvalName} onChange={e=>setNewEvalName(e.target.value)} placeholder="Ej: Prueba 1, Proyecto Final…" className="w-full border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"/>
+            <div className="flex gap-2">
+              <button type="button" onClick={()=>setShowCreateModal(false)} className="flex-1 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300">Cancelar</button>
+              <button type="submit" className="primary flex-1">Crear</button>
             </div>
-
-            <div className="px-6 py-5 space-y-4">
-              <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
-                  Nombre de la evaluación
-                </label>
-                <input
-                  autoFocus
-                  value={newEvalName}
-                  onChange={(e) => setNewEvalName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e.key === "Enter") handleCreate();
-                    if (e.key === "Escape") setShowCreateModal(false);
-                  }}
-                  placeholder="Ej: Prueba 1, Proyecto Final…"
-                  className="w-full border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700
-                    focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 flex gap-2">
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="flex-1 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium py-2 
-                  rounded-lg border border-gray-200 dark:border-gray-600 transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleCreate}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 
-                  rounded-lg transition-colors cursor-pointer"
-              >
-                Crear
-              </button>
-            </div>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
-
-      {/* Modal para duplicar evaluación */}
       {showCloneModal && cloneTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm mx-4 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-              <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                <DocumentDuplicateIcon className="size-5 text-blue-500" />
-                Duplicar evaluación
-              </h3>
+        <Modal title="Duplicar evaluación" size="sm" closeOnOverlay={!cloning} onClose={()=>{if(!cloning){setShowCloneModal(false);setCloneTarget(null);setCloneName("")}}}>
+          <form onSubmit={e=>{e.preventDefault();handleCloneConfirm()}} className="space-y-4">
+            <label htmlFor="clone-evaluation-name" className="block text-xs font-medium text-gray-600 dark:text-gray-300">Nombre de la copia</label>
+            <input id="clone-evaluation-name" autoFocus value={cloneName} onChange={e=>setCloneName(e.target.value)} placeholder="Nombre de la copia…" className="w-full border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"/>
+            <p className="text-xs text-gray-600 dark:text-gray-300">Se duplicarán los criterios, la escala, los alumnos y sus puntajes.</p>
+            <div className="flex gap-2">
+              <button type="button" disabled={cloning} onClick={()=>{setShowCloneModal(false);setCloneTarget(null);setCloneName("")}} className="flex-1 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300">Cancelar</button>
+              <button type="submit" disabled={cloning||!cloneName.trim()} className="primary flex-1">{cloning?"Duplicando…":"Duplicar"}</button>
             </div>
-
-            <div className="px-6 py-5 space-y-4">
-              <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">
-                  Nombre de la copia
-                </label>
-                <input
-                  autoFocus
-                  value={cloneName}
-                  onChange={(e) => setCloneName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e.key === "Enter") handleCloneConfirm();
-                    if (e.key === "Escape") {
-                      setShowCloneModal(false);
-                      setCloneTarget(null);
-                    }
-                  }}
-                  placeholder="Nombre de la copia…"
-                  className="w-full border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700
-                    focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                  Se duplicarán los criterios, la escala, los alumnos y sus
-                  puntajes.
-                </p>
-              </div>
-            </div>
-
-            <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 flex gap-2">
-              <button
-                onClick={() => {
-                  setShowCloneModal(false);
-                  setCloneTarget(null);
-                  setCloneName("");
-                }}
-                disabled={cloning}
-                className="flex-1 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium py-2 
-                  rounded-lg border border-gray-200 dark:border-gray-600 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleCloneConfirm}
-                disabled={cloning || !cloneName.trim()}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 
-                  rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
-              >
-                {cloning ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Duplicando…
-                  </>
-                ) : (
-                  <>
-                    <DocumentDuplicateIcon className="size-4" />
-                    Duplicar
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
       </aside>
     </>
