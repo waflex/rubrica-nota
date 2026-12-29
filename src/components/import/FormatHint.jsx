@@ -22,13 +22,14 @@ export default function FormatHint({
 
   // ✅ Seleccionar el COMPONENTE correcto (no guardarlo en variable)
   const IconComponent = type === "csv" ? DocumentTextIcon : TableCellsIcon;
-  const fileType = type === "csv" ? "CSV" : "Excel (.xlsx)";
+  const fileType = type === "csv" ? "CSV" : "Excel (.xlsx) o CSV";
+  const isRubric = validHeaders.includes("criterio");
 
   return (
     <div className="bg-blue-50 dark:bg-blue-900/30 rounded-lg overflow-hidden">
       {/* Header clickeable */}
       <button
-        onClick={() => setIsExpanded(!isExpanded)}
+        data-tour="format-toggle" onClick={() => setIsExpanded(!isExpanded)}
         className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
         aria-expanded={isExpanded}
         type="button"
@@ -55,7 +56,7 @@ export default function FormatHint({
 
       {/* Contenido expandible */}
       {isExpanded && (
-        <div className="border-t border-blue-200 dark:border-blue-800 animate-in slide-in-from-top-2 duration-200">
+        <div data-tour="format-example" className="border-t border-blue-200 dark:border-blue-800 animate-in slide-in-from-top-2 duration-200">
           <div className="p-4 space-y-3">
             {/* Consejos */}
             <div className="text-[11px] text-blue-700 dark:text-blue-300 bg-blue-100/50 dark:bg-blue-900/50 rounded-lg p-3 space-y-2">
@@ -70,7 +71,7 @@ export default function FormatHint({
                 <li className="flex items-start gap-1.5">
                   <span className="mt-1 w-1 h-1 bg-blue-500 rounded-full shrink-0"></span>
                   <span>
-                    Los nombres de columnas pueden variar (ej: "nombre", "name", "alumno")
+                    {isRubric ? 'Encabezados recomendados: criterio y puntaje. Cada puntaje debe ser numérico.' : 'Encabezados recomendados: nombre y apellido. Apellido es opcional.'}
                   </span>
                 </li>
                 <li className="flex items-start gap-1.5">
@@ -83,7 +84,7 @@ export default function FormatHint({
                   <span className="mt-1 w-1 h-1 bg-blue-500 rounded-full shrink-0"></span>
                   <span>Las filas vacías se ignoran automáticamente</span>
                 </li>
-                {type === "csv" && (
+                {(type === "csv" || type === "excel") && (
                   <li className="flex items-start gap-1.5">
                     <span className="mt-1 w-1 h-1 bg-blue-500 rounded-full shrink-0"></span>
                     <span>

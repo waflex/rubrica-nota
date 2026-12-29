@@ -13,6 +13,8 @@ Una aplicación web dedicada a docentes que utilizan rúbricas diariamente para 
 
 ## Cómo usar
 
+Desde una evaluación, pulsa la lupa junto a «Registro de evaluación» para comenzar un recorrido interactivo por la planilla, criterios, importación y exportación. Puedes cerrarlo en cualquier momento; no ejecuta borrados, importaciones ni exportaciones.
+
 ### Configuración inicial
 
 1. **Ajusta la escala de notas**:

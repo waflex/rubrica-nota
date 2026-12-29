@@ -88,7 +88,7 @@ export default function DropZone({
             : "border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-gray-50 dark:hover:bg-gray-800"
         }
       `}
-      aria-label="Zona para subir archivos"
+      data-tour="import-dropzone" aria-label="Zona para subir archivos"
     >
       <input
         ref={inputRef}

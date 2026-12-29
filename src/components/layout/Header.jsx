@@ -45,7 +45,7 @@ export default function Header({
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   const handleBlur = useCallback((setter) => {
-    setTimeout(() => setter(false), 200);
+    setTimeout(() => {if(!document.body.classList.contains("driver-active"))setter(false)}, 200);
   }, []);
 
   // Keyboard shortcuts: Ctrl+Z / Ctrl+Shift+Z
@@ -173,7 +173,7 @@ export default function Header({
           {hasActiveEval && (
             <div className="relative">
               <button
-                onClick={() => setShowImportMenu(!showImportMenu)}
+                data-tour="import-toggle" onClick={() => setShowImportMenu(!showImportMenu)}
                 onBlur={() => handleBlur(setShowImportMenu)}
                 className="flex items-center gap-1.5 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium 
                   px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 transition-colors cursor-pointer"
@@ -190,7 +190,7 @@ export default function Header({
                   shadow-lg py-1 z-50 min-w-45"
                 >
                   <button
-                    onClick={() => {
+                    data-tour="import-students" onClick={() => {
                       onImportAlumnos();
                       setShowImportMenu(false);
                     }}
@@ -201,7 +201,7 @@ export default function Header({
                     Importar alumnos
                   </button>
                   <button
-                    onClick={() => {
+                    data-tour="import-rubric" onClick={() => {
                       onImportRubrica();
                       setShowImportMenu(false);
                     }}
@@ -220,7 +220,7 @@ export default function Header({
             {hasActiveEval && (
               <div className="relative">
                 <button
-                  onClick={() => setShowExportMenu((s) => !s)}
+                  data-tour="export-toggle" onClick={() => setShowExportMenu((s) => !s)}
                   onBlur={() => handleBlur(setShowExportMenu)}
                   className="flex items-center gap-1.5 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium 
                   px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 transition-colors cursor-pointer"
@@ -237,7 +237,7 @@ export default function Header({
                   shadow-lg py-1 z-50 min-w-40"
                 >
                   <button
-                    onClick={() => {
+                    data-tour="export-excel" onClick={() => {
                       onExportExcel && onExportExcel();
                       setShowExportMenu(false);
                     }}
@@ -248,7 +248,7 @@ export default function Header({
                     Exportar a Excel
                   </button>
                   <button
-                    onClick={() => {
+                    data-tour="export-pdf" onClick={() => {
                       onExportPdf && onExportPdf();
                       setShowExportMenu(false);
                     }}

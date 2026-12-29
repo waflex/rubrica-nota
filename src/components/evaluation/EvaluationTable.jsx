@@ -1,6 +1,16 @@
 import { UserPlusIcon } from "@heroicons/react/24/outline";
 // src/components/evaluation/EvaluationTable.jsx
 import { useState } from "react";
+import { normalizarPuntaje } from "../../utils/calculations";
+
+function ScoreInput({ alumno, criterio, onUpdatePuntaje }) {
+  const [draft,setDraft]=useState(null);
+  const saved=normalizarPuntaje(alumno.puntajes?.[criterio.id],criterio.puntajeMax);
+  const shown=draft??saved;
+  const exceeds=draft!==null&&draft!==""&&Number(draft)!==normalizarPuntaje(draft,criterio.puntajeMax);
+  return <input type="number" min={0} max={criterio.puntajeMax||0} step="0.5" aria-label={`${alumno.nombre}, ${criterio.nombre}`} title={`Puntaje entre 0 y ${criterio.puntajeMax||0}`} aria-invalid={exceeds||undefined} value={shown} placeholder="—" onFocus={()=>setDraft(String(saved))} onChange={e=>{setDraft(e.target.value);onUpdatePuntaje?.(alumno.id,criterio.id,normalizarPuntaje(e.target.value,criterio.puntajeMax))}} onBlur={()=>setDraft(null)} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}} className="w-20 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors"/>;
+}
+
 
 /**
  * Componente de tabla de evaluación con alumnos y puntajes
@@ -42,9 +52,9 @@ export default function EvaluationTable({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
+    <div className="evaluation-table bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="table-scroll overflow-x-auto" tabIndex={0} aria-label="Planilla de puntajes, desplazamiento horizontal">
+        <table className="w-full text-sm border-collapse score-table">
           <thead>
             <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/50">
               {/* Columna Alumno - Sticky */}
@@ -54,7 +64,7 @@ export default function EvaluationTable({
               </th>
 
               {/* Columnas de Criterios */}
-              {criterios.map((criterio) => (
+              {criterios.map((criterio,index) => (
                 <th
                   key={criterio.id}
                   className="px-3 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[120px]"
@@ -62,6 +72,7 @@ export default function EvaluationTable({
                   {editandoCriterio === criterio.id ? (
                     <div className="flex flex-col gap-1.5">
                       <input
+                        data-tour={index===0?"criterion-name":undefined}
                         value={criterio.nombre || ""}
                         onChange={(e) => onEditCriterio?.(criterio.id, "nombre", e.target.value)}
                         className="border border-gray-200 dark:border-gray-600 rounded-md px-2 py-1 text-xs text-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
@@ -71,6 +82,7 @@ export default function EvaluationTable({
                       <div className="flex items-center justify-center gap-1">
                         <input
                           type="number"
+                          data-tour={index===0?"criterion-max":undefined}
                           value={criterio.puntajeMax || 0}
                           min={1}
                           onChange={(e) => onEditCriterio?.(criterio.id, "puntajeMax", e.target.value)}
@@ -79,6 +91,7 @@ export default function EvaluationTable({
                         />
                         <span className="text-xs text-gray-400 dark:text-gray-500">pts</span>
                         <button
+                          data-tour={index===0?"criterion-save":undefined} aria-label="Confirmar edición del criterio"
                           onClick={() => setEditandoCriterio(null)}
                           className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 text-xs px-2 py-1 rounded-md 
                             hover:bg-green-200 dark:hover:bg-green-800 transition-colors cursor-pointer"
@@ -93,15 +106,17 @@ export default function EvaluationTable({
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           className="cursor-pointer hover:text-blue-500 dark:hover:text-blue-400 transition-colors normal-case font-medium text-gray-600 dark:text-gray-400"
+                          data-tour={index===0?"criterion-title":undefined}
                           onClick={() => setEditandoCriterio(criterio.id)}
                           title="Clic para editar"
                         >
                           {criterio.nombre || "Sin nombre"}
                         </button>
                         <button
+                          data-tour={index===0?"criterion-delete":undefined}
                           onClick={() => onDeleteCriterio?.(criterio.id)}
                           className="text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors text-xs leading-none cursor-pointer"
-                          title="Eliminar criterio"
+                          aria-label={`Eliminar criterio ${criterio.nombre || "sin nombre"}`} title="Eliminar criterio"
                           type="button"
                         >
                           ✕
@@ -121,7 +136,7 @@ export default function EvaluationTable({
               </th>
 
               {/* Columna Nota */}
-               <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[100px]">
+               <th data-tour="grade-column" className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider min-w-[100px]">
                   <div className="flex items-center justify-center gap-2">
                     <span>Nota</span>
                     <div className="flex items-center gap-1">
@@ -198,19 +213,7 @@ export default function EvaluationTable({
                   {/* Inputs de puntajes */}
                   {criterios.map((criterio) => (
                     <td key={criterio.id} className="px-3 py-2 text-center">
-                      <input
-                        type="number"
-                        min={0}
-                        max={criterio.puntajeMax || 0}
-                        step="0.5"
-                        aria-label={`${alumno.nombre}, ${criterio.nombre}`}
-                        value={alumno.puntajes?.[criterio.id] ?? ""}
-                        placeholder="—"
-                        onChange={(e) => onUpdatePuntaje?.(alumno.id, criterio.id, e.target.value)}
-                        className="w-20 border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1.5 text-center text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
-                          focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent
-                          hover:border-gray-300 dark:hover:border-gray-500 transition-colors"
-                      />
+                      <ScoreInput alumno={alumno} criterio={criterio} onUpdatePuntaje={onUpdatePuntaje}/>
                     </td>
                   ))}
 
@@ -251,6 +254,7 @@ export default function EvaluationTable({
           </tbody>
         </table>
       </div>
+      <p className="table-mobile-hint">Desliza para ver todos los criterios y la nota →</p>
       {!displayedAlumnos.length && (
         <div className="text-center py-9 px-5">
           <UserPlusIcon className="size-8 mx-auto mb-3 text-blue-600 dark:text-blue-400" />

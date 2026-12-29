@@ -10,7 +10,7 @@ it.each(["Disertación", "Informe escrito", "Trabajo en equipo"])(
     const container = document.createElement("div");
     const root = createRoot(container);
     const create = vi.fn();
-    const button = label => [...container.querySelectorAll("button")]
+    const button = label => [...container.querySelectorAll("button"), ...document.body.querySelectorAll("[role=dialog] button")]
       .find(el => el.textContent.includes(label));
     try {
       act(() => root.render(<Home onCreate={create} />));

@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="12" fill="#6346de"/>
-  <path d="M9 29V12l11 11 11-11v17" stroke="white" stroke-width="4.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="m16 11 4 4 7-7" stroke="#8df2cf" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="MiRúbrica">
+  <rect width="40" height="40" rx="10" fill="#5636c8"/>
+  <path d="M10 31V10h11c5.3 0 8.5 2.7 8.5 6.8S26.3 23 21 23H10"
+        fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m19 23 7 8 8-9" fill="none" stroke="#8df2cf" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
